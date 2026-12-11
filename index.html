@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#00463c">
+<script>try{var t=localStorage.getItem("bro-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<title>BroCompiler</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='118' fill='%2300463C'/><path d='M150 128 L372 256 L150 384 L222 256 Z' fill='%23E6F5C8' stroke='%23E6F5C8' stroke-width='30' stroke-linejoin='round'/><rect x='300' y='352' width='96' height='32' rx='16' fill='%23FF6F59'/></svg>">
+<meta name="claude:search" content="BroCompiler, a clean online Python compiler for students that runs code in the browser with nothing to install. Write code, give input, press Run and see console output, errors, matplotlib plots and animated turtle drawings, then copy or download images and output. Like an online IDE or code playground with numpy, pandas and more built in.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical coding tool for students
+   IDEA: a workbench: editor on one side, console and turtle canvas on the other
+   PICTURE: the working editor, console and drawing canvas fill the first screen
+   COLOUR and TYPE: deep green bar, lime-white signals, coral for errors; Inter Tight + Inter + JetBrains Mono
+   LAYOUT: slim toolbar, two panes, stacked under 820px */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f2,#0d1513);--panel:light-dark(#ffffff,#13201d);--ink:light-dark(#14201d,#e4ece8);--mute:light-dark(#5d6b66,#8fa29b);--line:light-dark(#dbe1dd,#24332f);--bar:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--code:light-dark(#0f1a17,#d9e6df);--gut:light-dark(#f0f3f1,#0f1917)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+button,select{font:600 15px Inter,system-ui,sans-serif;min-height:44px;border-radius:10px;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9fd36a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--bar);color:#fff;padding:12px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;flex:none;border-radius:11px;box-shadow:0 0 0 2px #0b5a4d}.logo svg{width:100%;height:100%;display:block}
+.top h1{font:700 clamp(22px,3vw,29px)/1.05 "DM Sans",Inter,sans-serif;margin:0;letter-spacing:-.01em}
+.top h1 span{color:var(--lime);font-weight:400}
+.lang{font:600 12px Inter,sans-serif;color:var(--lime);border:1px solid #2c7b6d;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.libb{background:transparent;color:#fff;border:1px solid #2c7b6d;padding:0 14px}
+.thm{width:44px;padding:0;display:grid;place-items:center}.thm svg{width:20px;height:20px}.thm .sun{display:none}.thm.dark .sun{display:block}.thm.dark .moon{display:none}
+.st{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--lime)}
+.dot{width:10px;height:10px;border-radius:50%;background:#f6c344;flex:none}
+.dot.ok{background:#9fd36a}.dot.busy{background:#7fc8ff;animation:p 1s infinite alternate}.dot.bad{background:var(--coral)}
+@keyframes p{to{opacity:.35}}
+.acts{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:10px}
+.run{background:light-dark(#00463c,var(--lime));color:light-dark(var(--lime),#00332b);border:0;padding:0 22px;font-size:15px}
+.run:hover:not(:disabled){filter:brightness(1.12)}
+.run:disabled{opacity:.55;cursor:wait}
+.stop{background:transparent;color:var(--ink);border:2px solid var(--coral);padding:0 16px}
+.stop:disabled{opacity:.4;cursor:default}
+.top select{background:#0b5a4d;color:#fff;border:1px solid #2c7b6d;padding:0 12px;max-width:60vw}
+</style>
+<header class="top">
+  <div class="brand"><div class="logo"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="118" fill="#00463C"/><path d="M150 128 L372 256 L150 384 L222 256 Z" fill="#E6F5C8" stroke="#E6F5C8" stroke-width="30" stroke-linejoin="round"/><rect x="300" y="352" width="96" height="32" rx="16" fill="#FF6F59"/></svg></div><h1>Bro<span>Compiler</span></h1><span class="lang">Python 3.12</span></div>
+  <div class="st"><i class="dot" id="dot"></i><span id="status">Loading Python…</span></div>
+  <div class="acts">
+    <button class="libb thm" id="theme" aria-label="Switch to dark mode" title="Switch light / dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
+    <button class="libb" id="libs">Libraries</button>
+    <select id="ex" aria-label="Load an example program"><option value="">Examples…</option></select>
+  </div>
+</header>
+
+<style>
+.work{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:16px max(3vw,16px) 24px;height:calc(100vh - 72px);min-height:580px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.ph{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;color:var(--mute);min-height:52px;flex-wrap:wrap}
+.ph .r{margin-inline-start:auto;display:flex;gap:6px}
+.ph .l{display:flex;gap:6px;flex-wrap:wrap}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:0 14px;font-size:14px}
+.ed{flex:1;display:flex;overflow:hidden}
+.gut{background:var(--gut);color:var(--mute);text-align:right;padding:14px 10px 14px 8px;font-size:14px;line-height:1.6;user-select:none;overflow:hidden;white-space:pre;min-width:46px}
+#code{flex:1;border:0;resize:none;background:transparent;color:var(--code);font-size:15px;line-height:1.6;padding:14px;white-space:pre;overflow:auto;tab-size:4}
+#code:focus,#stdin:focus{outline:none}
+.hint{font-size:13px;color:var(--mute);padding:6px 16px;border-top:1px solid var(--line)}
+.right{display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px}
+.pre summary{cursor:pointer;list-style:none}.pre summary::-webkit-details-marker{display:none}.pre summary span:first-child::before{content:'\25B8  '}.pre[open] summary span:first-child::before{content:'\25BE  '}.pre:not([open]) summary{border-bottom:0}
+#stdin{border:0;resize:vertical;background:transparent;color:var(--code);font-size:15px;line-height:1.5;padding:12px 16px;min-height:80px;height:96px}
+.tabs{display:flex;gap:4px}
+.tab{background:transparent;border:0;color:var(--mute);padding:0 12px;font-size:14px;border-radius:8px}
+.tab[aria-selected=true]{background:light-dark(#e3efe0,#1d3a33);color:var(--ink)}
+#out{flex:1;margin:0;padding:14px 16px;overflow:auto;font-size:14.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;background:light-dark(#fbfcfb,#0f1917)}
+#out .e{color:light-dark(#c2361f,var(--coral))}
+#out .i{color:var(--mute);font-style:italic}
+.cin{font-size:14.5px;line-height:1.55;background:light-dark(#eef6e9,#16302a);color:var(--ink);border:0;border-bottom:2px solid #9fd36a;border-radius:4px 4px 0 0;padding:1px 6px;min-width:min(260px,60%);outline:none;caret-color:#9fd36a}
+.cin:focus{background:light-dark(#e3f1db,#1b3a33)}
+.fig{display:block;margin:10px 0 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;max-width:720px;white-space:normal}
+.fig img{display:block;width:100%;height:auto}
+.fbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line);font:500 13px Inter,sans-serif;color:var(--mute)}
+.fbar b{font-weight:600;color:var(--ink);margin-inline-end:auto}
+.fbar button,.tbar button{min-height:36px;font-size:13px;padding:0 12px;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--ink)}
+.tbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14201d;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:90vw;text-align:center}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(560px,92vw);background:var(--panel);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+.dh{background:var(--bar);color:#fff;padding:16px 20px;font:700 20px "DM Sans",sans-serif;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dh button{background:transparent;border:1px solid #2c7b6d;color:#fff;padding:0 14px}
+.db{padding:16px 20px 20px;font-size:15px}
+.db h3{font-size:14px;margin:14px 0 6px;color:var(--mute);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font:500 13px "JetBrains Mono",monospace;background:light-dark(#e3efe0,#1d3a33);border-radius:7px;padding:4px 9px}
+.empty{color:var(--mute)}
+#tp{flex:1;overflow:auto;padding:12px;background:light-dark(#eef1ee,#0a1210);display:flex;flex-direction:column;align-items:center;gap:8px}
+#tc{width:100%;height:auto;max-width:900px;border-radius:8px;box-shadow:0 1px 0 var(--line),0 6px 20px light-dark(#0001,#0006);background:#fff}
+#ttl{font-size:13px;color:var(--mute)}
+.meta{font-size:13px;color:var(--mute);font-weight:500}
+@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.ed{min-height:360px}#out{min-height:260px}#tp{min-height:300px}.right{grid-template-rows:auto auto}}
+@media(max-width:600px){.acts{margin-inline-start:0;width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr)}.acts select{max-width:none}.run{white-space:nowrap}.work{padding:12px 10px 20px;gap:12px}}
+</style>
+<main class="work">
+  <section class="pane" aria-label="Code editor">
+    <div class="ph"><span>main.py</span>
+      <div class="l"><button class="ghost" id="copy">Copy code</button><button class="ghost" id="savepy">Download .py</button><button class="ghost" id="reset">New</button></div>
+      <div class="r"><button class="stop" id="stop" disabled>Stop</button><button class="run" id="run" disabled title="Run (Ctrl + Enter)">▶ Run</button></div>
+    </div>
+    <div class="ed">
+      <div class="gut mono" id="gut" aria-hidden="true">1</div>
+      <textarea id="code" class="mono" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code"></textarea>
+    </div>
+    <div class="hint">Ctrl + Enter to run · Tab indents · Libraries load by themselves when you import them</div>
+  </section>
+
+  <div class="right">
+    <details class="pane pre" aria-label="Pre-fill input">
+      <summary class="ph"><span>Pre-fill input (optional)</span><span class="meta" style="font-weight:400">your program will ask for input in the console</span></summary>
+      <textarea id="stdin" class="mono" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="Optional: values to feed input() automatically, one per line. Leave empty to type them when asked."></textarea>
+    </details>
+    <section class="pane" aria-label="Output">
+      <div class="ph">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" id="tab-c" aria-selected="true">Console</button>
+          <button class="tab" role="tab" id="tab-t" aria-selected="false">Turtle</button>
+        </div>
+        <span class="meta" id="time"></span>
+        <div class="r">
+          <button class="ghost" id="skip" hidden>Skip animation</button>
+          <button class="ghost" id="copyout">Copy</button>
+          <button class="ghost" id="saveout">Save .txt</button>
+          <button class="ghost" id="clear">Clear</button>
+        </div>
+      </div>
+      <pre id="out" class="mono"><span class="empty">Press Run to see your program's output here.</span></pre>
+      <div id="tp" hidden><canvas id="tc" width="1280" height="960" aria-label="Turtle drawing"></canvas><div id="ttl">Turtle drawings from your program appear here.</div><div class="tbar" id="tbar" hidden><button id="tcopy">Copy image</button><button id="tsave">Download PNG</button></div></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="libdlg" aria-labelledby="libh">
+  <div class="dh"><span id="libh">Libraries, ready to import</span><button id="libx">Close</button></div>
+  <div class="db">
+    <p style="margin:0">No installing. Just write <code>import</code> and BroCompiler loads the library the first time you run it.</p>
+    <h3>Graphics</h3><div class="chips"><span>turtle</span><span>matplotlib</span><span>Pillow (PIL)</span></div>
+    <h3>Maths and data</h3><div class="chips"><span>numpy</span><span>pandas</span><span>scipy</span><span>sympy</span><span>statistics</span><span>math</span><span>random</span></div>
+    <h3>Machine learning</h3><div class="chips"><span>scikit-learn</span><span>networkx</span></div>
+    <h3>Everyday</h3><div class="chips"><span>datetime</span><span>json</span><span>re</span><span>collections</span><span>itertools</span><span>csv</span></div>
+    <p style="margin:14px 0 0;color:var(--mute);font-size:14px">Other pure-Python libraries are fetched from PyPI automatically, where the network allows it. Libraries that need a window or system access (tkinter, pygame, opencv GUI) can't run in a browser.</p>
+  </div>
+</dialog>
+
+<script type="text/plain" id="bpy">"""BroCompiler interactive input: when input() needs a value nobody has typed yet,
+stop the student's program cleanly, let the page ask for it, then replay with the answer."""
+import builtins
+import sys
+
+USER_FILES = ('main.py',)
+
+
+class NeedInput(BaseException):
+    pass
+
+
+_q = []
+_stop = False
+_on_stop = None
+_TOOL = 4  # a free sys.monitoring tool id
+_mon = sys.monitoring
+
+
+def _line(code, line):
+    if _stop and code.co_filename in USER_FILES:
+        raise NeedInput()
+    return None
+
+
+def _arm():
+    try:
+        _mon.use_tool_id(_TOOL, 'brocompiler')
+        _mon.register_callback(_TOOL, _mon.events.LINE, _line)
+    except ValueError:
+        pass
+    _mon.set_events(_TOOL, _mon.events.LINE)
+    _mon.restart_events()
+
+
+def _input(prompt=''):
+    global _stop
+    if _stop:
+        raise NeedInput()
+    if prompt != '':
+        sys.stdout.write(str(prompt))
+        sys.stdout.flush()
+    if _q:
+        v = _q.pop(0)
+        sys.stdout.write(v + '\n')
+        sys.stdout.flush()
+        return v
+    _stop = True
+    if _on_stop:
+        _on_stop()
+    _arm()
+    raise NeedInput()
+
+
+def prepare(q, seed, np=False, on_stop=None):
+    global _q, _stop, _on_stop
+    cleanup()
+    _q = [str(x) for x in q]
+    _stop = False
+    _on_stop = on_stop
+    builtins.input = _input
+    import random
+    random.seed(seed)
+    if np:
+        try:
+            import numpy
+            numpy.random.seed(seed % 4294967296)
+        except Exception:
+            pass
+
+
+def cleanup():
+    global _stop
+    _stop = False
+    try:
+        _mon.set_events(_TOOL, 0)
+        _mon.register_callback(_TOOL, _mon.events.LINE, None)
+        _mon.free_tool_id(_TOOL)
+    except ValueError:
+        pass
+</script>
+<script type="text/plain" id="tpy">"""Bro Python Compiler turtle: a browser version of Python's turtle module.
+Records drawing commands and streams them to the page, which animates them on a canvas."""
+import math as _m
+import json as _json
+from js import sendTurtle as _send
+
+_ops = []
+_turtles = []
+_timers = []
+_W, _H = 640, 480
+_bgv = 'white'
+_mode = 1.0
+_tracer = 1
+_pen = None
+
+
+class TurtleGraphicsError(Exception):
+    pass
+
+
+class Terminator(Exception):
+    pass
+
+
+def _emit(*op):
+    _ops.append(op)
+    if len(_ops) >= 400:
+        _flush()
+
+
+def _flush():
+    if _ops:
+        _send(_json.dumps(_ops))
+        _ops.clear()
+
+
+def _css(v):
+    if isinstance(v, str):
+        return v
+    try:
+        r, g, b = v
+    except Exception:
+        raise TurtleGraphicsError("bad color sequence: %r" % (v,))
+    if _mode == 1.0:
+        r, g, b = r * 255, g * 255, b * 255
+    return 'rgb(%d,%d,%d)' % (round(r), round(g), round(b))
+
+
+class Vec2D(tuple):
+    def __new__(cls, x, y):
+        return tuple.__new__(cls, (x, y))
+
+    def __add__(self, o):
+        return Vec2D(self[0] + o[0], self[1] + o[1])
+
+    def __sub__(self, o):
+        return Vec2D(self[0] - o[0], self[1] - o[1])
+
+    def __mul__(self, o):
+        if isinstance(o, Vec2D):
+            return self[0] * o[0] + self[1] * o[1]
+        return Vec2D(self[0] * o, self[1] * o)
+
+    def __rmul__(self, o):
+        return Vec2D(self[0] * o, self[1] * o)
+
+    def __neg__(self):
+        return Vec2D(-self[0], -self[1])
+
+    def __abs__(self):
+        return _m.hypot(self[0], self[1])
+
+    def __repr__(self):
+        return "(%.2f,%.2f)" % (self[0], self[1])
+
+
+def _xy(x, y):
+    if y is None:
+        if isinstance(x, Turtle):
+            return x._x, x._y
+        return float(x[0]), float(x[1])
+    return float(x), float(y)
+
+
+_SPEEDS = {'fastest': 0, 'fast': 10, 'normal': 6, 'slow': 3, 'slowest': 1}
+_SHAPES = ['arrow', 'blank', 'circle', 'classic', 'square', 'triangle', 'turtle']
+
+
+class Turtle:
+    def __init__(self, shape='classic', undobuffersize=1000, visible=True, **kw):
+        self._id = len(_turtles)
+        _turtles.append(self)
+        self._init(shape, visible)
+
+    def _init(self, shape='classic', visible=True):
+        self._x = 0.0
+        self._y = 0.0
+        self._h = 0.0
+        self._down = True
+        self._pcv = self._fcv = 'black'
+        self._pc = self._fc = 'black'
+        self._w = 1
+        self._speed = 3
+        self._vis = visible
+        self._shape = shape
+        self._sw = self._sl = 1
+        self._fill = None
+        self._segs = None
+        self._stamps = 0
+        self._state()
+
+    def _state(self):
+        _emit('st', self._id, self._x, self._y, self._h, self._vis, self._shape,
+              self._pc, self._fc, self._sw, self._sl)
+
+    def _moveto(self, x, y):
+        x, y = float(x), float(y)
+        sp = 0 if not _tracer else self._speed
+        _emit('mv', self._id, self._x, self._y, x, y, 1 if self._down else 0, self._pc, self._w, sp)
+        if self._fill is not None:
+            self._fill.append((x, y))
+            if self._down:
+                self._segs.append((self._x, self._y, x, y, self._pc, self._w))
+        self._x, self._y = x, y
+
+    # motion
+    def forward(self, d):
+        r = _m.radians(self._h)
+        self._moveto(self._x + d * _m.cos(r), self._y + d * _m.sin(r))
+    fd = forward
+
+    def back(self, d):
+        self.forward(-d)
+    bk = backward = back
+
+    def left(self, a):
+        self._h += a
+        _emit('h', self._id, self._h)
+    lt = left
+
+    def right(self, a):
+        self.left(-a)
+    rt = right
+
+    def goto(self, x, y=None):
+        self._moveto(*_xy(x, y))
+    setpos = setposition = goto
+
+    def setx(self, x):
+        self._moveto(x, self._y)
+
+    def sety(self, y):
+        self._moveto(self._x, y)
+
+    def setheading(self, a):
+        self._h = float(a)
+        _emit('h', self._id, self._h)
+    seth = setheading
+
+    def home(self):
+        self.goto(0, 0)
+        self.setheading(0)
+
+    def circle(self, radius, extent=None, steps=None):
+        if extent is None:
+            extent = 360
+        if steps is None:
+            frac = abs(extent) / 360
+            steps = 1 + int(min(11 + abs(radius) / 6.0, 59.0) * frac)
+        w = 1.0 * extent / steps
+        w2 = 0.5 * w
+        l = 2.0 * radius * _m.sin(_m.radians(w2))
+        if radius < 0:
+            l, w, w2 = -l, -w, -w2
+        self.left(w2)
+        for _ in range(steps):
+            self.forward(l)
+            self.left(w)
+        self.left(-w2)
+
+    def dot(self, size=None, *color):
+        if size is not None and not isinstance(size, (int, float)):
+            color = (size,) + color
+            size = None
+        if size is None:
+            size = max(self._w + 4, 2 * self._w)
+        c = self._pc if not color else _css(color[0] if len(color) == 1 else color)
+        _emit('dot', self._x, self._y, size, c)
+
+    def stamp(self):
+        _emit('sp', self._x, self._y, self._h, self._shape, self._pc, self._fc, self._sw, self._sl)
+        self._stamps += 1
+        return self._stamps
+
+    def clearstamp(self, i):
+        pass
+
+    def clearstamps(self, n=None):
+        pass
+
+    def undo(self):
+        pass
+
+    def speed(self, s=None):
+        if s is None:
+            return self._speed
+        if isinstance(s, str):
+            s = _SPEEDS.get(s, 6)
+        s = float(s)
+        self._speed = int(round(s)) if 0.5 < s < 10.5 else 0
+
+    # state
+    def position(self):
+        return Vec2D(self._x, self._y)
+    pos = position
+
+    def xcor(self):
+        return self._x
+
+    def ycor(self):
+        return self._y
+
+    def heading(self):
+        return self._h % 360
+
+    def towards(self, x, y=None):
+        ax, ay = _xy(x, y)
+        return _m.degrees(_m.atan2(ay - self._y, ax - self._x)) % 360
+
+    def distance(self, x, y=None):
+        ax, ay = _xy(x, y)
+        return _m.hypot(ax - self._x, ay - self._y)
+
+    def degrees(self, full=360.0):
+        pass
+
+    def radians(self):
+        pass
+
+    # pen
+    def penup(self):
+        self._down = False
+    pu = up = penup
+
+    def pendown(self):
+        self._down = True
+    pd = down = pendown
+
+    def isdown(self):
+        return self._down
+
+    def pensize(self, w=None):
+        if w is None:
+            return self._w
+        self._w = w
+    width = pensize
+
+    def _setpc(self, v):
+        self._pc = _css(v)
+        self._pcv = v
+
+    def _setfc(self, v):
+        self._fc = _css(v)
+        self._fcv = v
+
+    def color(self, *a):
+        if not a:
+            return (self._pcv, self._fcv)
+        if len(a) == 1:
+            self._setpc(a[0])
+            self._setfc(a[0])
+        elif len(a) == 2:
+            self._setpc(a[0])
+            self._setfc(a[1])
+        else:
+            self._setpc(tuple(a))
+            self._setfc(tuple(a))
+        self._state()
+
+    def pencolor(self, *a):
+        if not a:
+            return self._pcv
+        self._setpc(a[0] if len(a) == 1 else tuple(a))
+        self._state()
+
+    def fillcolor(self, *a):
+        if not a:
+            return self._fcv
+        self._setfc(a[0] if len(a) == 1 else tuple(a))
+        self._state()
+
+    def begin_fill(self):
+        self._fill = [(self._x, self._y)]
+        self._segs = []
+
+    def end_fill(self):
+        if self._fill is not None and len(self._fill) > 2:
+            _emit('fl', self._fill, self._fc)
+            for s in self._segs:
+                _emit('seg', *s)
+        self._fill = None
+        self._segs = None
+
+    def filling(self):
+        return self._fill is not None
+
+    def write(self, arg, move=False, align='left', font=('Arial', 8, 'normal')):
+        font = tuple(font) if isinstance(font, (tuple, list)) else (str(font),)
+        fam = font[0] if len(font) > 0 else 'Arial'
+        size = font[1] if len(font) > 1 else 8
+        sty = font[2] if len(font) > 2 else 'normal'
+        align = align if align in ('left', 'center', 'right') else 'left'
+        _emit('tx', self._x, self._y, str(arg), self._pc, str(fam), size, str(sty), align)
+        if move:
+            self._moveto(self._x + len(str(arg)) * size * 0.75, self._y)
+
+    def clear(self):
+        _emit('clr')
+
+    def reset(self):
+        _emit('clr')
+        self._init(self._shape, True)
+
+    # visibility and shape
+    def hideturtle(self):
+        self._vis = False
+        self._state()
+    ht = hideturtle
+
+    def showturtle(self):
+        self._vis = True
+        self._state()
+    st = showturtle
+
+    def isvisible(self):
+        return self._vis
+
+    def shape(self, name=None):
+        if name is None:
+            return self._shape
+        self._shape = name
+        self._state()
+
+    def shapesize(self, stretch_wid=None, stretch_len=None, outline=None):
+        if stretch_wid is None and stretch_len is None:
+            return (self._sw, self._sl, 1)
+        if stretch_len is None:
+            stretch_len = stretch_wid
+        if stretch_wid is None:
+            stretch_wid = stretch_len
+        self._sw, self._sl = stretch_wid, stretch_len
+        self._state()
+    turtlesize = shapesize
+
+    def tilt(self, a):
+        pass
+
+    def settiltangle(self, a):
+        pass
+
+    def onclick(self, *a, **k):
+        pass
+    onrelease = ondrag = onclick
+
+    def getscreen(self):
+        return _screen
+
+    def getturtle(self):
+        return self
+    getpen = getturtle
+
+    def clone(self):
+        t = Turtle(self._shape, visible=self._vis)
+        t._x, t._y, t._h = self._x, self._y, self._h
+        t._down, t._w, t._speed = self._down, self._w, self._speed
+        t._pc, t._fc, t._pcv, t._fcv = self._pc, self._fc, self._pcv, self._fcv
+        t._state()
+        return t
+
+
+class _Screen:
+    def bgcolor(self, *a):
+        global _bgv
+        if not a:
+            return _bgv
+        v = a[0] if len(a) == 1 else tuple(a)
+        _bgv = v
+        _emit('bg', _css(v))
+
+    def bgpic(self, *a):
+        pass
+
+    def title(self, s):
+        _emit('tt', str(s))
+
+    def setup(self, width=0.5, height=0.75, startx=None, starty=None):
+        global _W, _H
+        if isinstance(width, int) and not isinstance(width, bool):
+            _W = max(100, min(width, 2000))
+        if isinstance(height, int) and not isinstance(height, bool):
+            _H = max(100, min(height, 2000))
+        _emit('sz', _W, _H)
+
+    def screensize(self, canvwidth=None, canvheight=None, bg=None):
+        if canvwidth is None and canvheight is None and bg is None:
+            return (_W, _H)
+        if canvwidth or canvheight:
+            self.setup(int(canvwidth or _W), int(canvheight or _H))
+        if bg is not None:
+            self.bgcolor(bg)
+
+    def tracer(self, n=None, delay=None):
+        global _tracer
+        if n is None:
+            return _tracer
+        _tracer = n
+
+    def update(self):
+        pass
+
+    def colormode(self, cm=None):
+        global _mode
+        if cm is None:
+            return _mode
+        _mode = 255 if cm == 255 else 1.0
+
+    def delay(self, d=None):
+        return 0 if d is None else None
+
+    def mainloop(self, *a, **k):
+        pass
+    done = exitonclick = bye = listen = mainloop
+
+    def onkey(self, *a, **k):
+        pass
+    onkeypress = onkeyrelease = onclick = onscreenclick = onkey
+
+    def ontimer(self, fun, t=0):
+        _timers.append(fun)
+
+    def textinput(self, title, prompt):
+        try:
+            return input(str(prompt) + ' ')
+        except EOFError:
+            return None
+
+    def numinput(self, title, prompt, default=None, minval=None, maxval=None):
+        s = self.textinput(title, prompt)
+        return default if s is None else float(s)
+
+    def window_width(self):
+        return _W
+
+    def window_height(self):
+        return _H
+
+    def turtles(self):
+        return list(_turtles)
+
+    def clear(self):
+        _emit('clr')
+    clearscreen = clear
+
+    def resetscreen(self):
+        for t in _turtles:
+            t.reset()
+
+    def register_shape(self, name, shape=None):
+        pass
+    addshape = register_shape
+
+    def getshapes(self):
+        return list(_SHAPES)
+
+    def mode(self, m=None):
+        return 'standard' if m is None else None
+
+    def getcanvas(self):
+        return None
+
+
+_screen = _Screen()
+TurtleScreen = _Screen
+Pen = RawTurtle = RawPen = Turtle
+
+
+def Screen():
+    return _screen
+
+
+def _getpen():
+    global _pen
+    if _pen is None:
+        _pen = Turtle()
+    return _pen
+
+
+for _n in ['bgcolor', 'bgpic', 'title', 'setup', 'screensize', 'tracer', 'update', 'colormode',
+           'delay', 'mainloop', 'done', 'exitonclick', 'bye', 'listen', 'onkey', 'onkeypress',
+           'onkeyrelease', 'onscreenclick', 'ontimer', 'textinput', 'numinput', 'window_width',
+           'window_height', 'turtles', 'clearscreen', 'resetscreen', 'register_shape', 'addshape',
+           'getshapes', 'mode', 'getcanvas']:
+    globals()[_n] = getattr(_screen, _n)
+
+for _n in ['forward', 'fd', 'back', 'bk', 'backward', 'right', 'rt', 'left', 'lt', 'goto', 'setpos',
+           'setposition', 'setx', 'sety', 'setheading', 'seth', 'home', 'circle', 'dot', 'stamp',
+           'clearstamp', 'clearstamps', 'undo', 'speed', 'position', 'pos', 'xcor', 'ycor', 'heading',
+           'towards', 'distance', 'degrees', 'radians', 'penup', 'pu', 'up', 'pendown', 'pd', 'down',
+           'isdown', 'pensize', 'width', 'color', 'pencolor', 'fillcolor', 'begin_fill', 'end_fill',
+           'filling', 'write', 'clear', 'reset', 'hideturtle', 'ht', 'showturtle', 'st', 'isvisible',
+           'shape', 'shapesize', 'turtlesize', 'tilt', 'settiltangle', 'onclick', 'onrelease',
+           'ondrag', 'getscreen', 'getturtle', 'getpen', 'clone']:
+    globals()[_n] = (lambda n: lambda *a, **k: getattr(_getpen(), n)(*a, **k))(_n)
+del _n
+
+
+def _reset():
+    global _pen, _W, _H, _bgv, _mode, _tracer
+    _turtles.clear()
+    _ops.clear()
+    _timers.clear()
+    _pen = None
+    _W, _H = 640, 480
+    _bgv = 'white'
+    _mode = 1.0
+    _tracer = 1
+
+
+def _finish():
+    n = 0
+    while _timers and n < 10000:
+        f = _timers.pop(0)
+        n += 1
+        f()
+    _flush()
+</script>
+
+
+<script>
+function ENGINE(G, POST, TURTLE, BASE, BRO) {
+let py;
+G.sendImg = s => POST({t:'img', s});
+G.sendTurtle = s => POST({t:'tur', s});
+const ready = (async () => {
+  if (!G.loadPyodide) throw new Error('pyodide.js did not load');
+  POST({t:'step', s:'Starting the Python runtime (downloading about 10 MB)…'});
+  py = await G.loadPyodide({indexURL: BASE});
+  POST({t:'step', s:'Runtime started, setting up turtle…'});
+  const d1 = new TextDecoder(), d2 = new TextDecoder();
+  py.setStdout({write: b => { POST({t:'out', s:d1.decode(b,{stream:true})}); return b.length; }});
+  py.setStderr({write: b => { POST({t:'err', s:d2.decode(b,{stream:true})}); return b.length; }});
+  py.FS.mkdirTree('/home/pyodide/bro');
+  py.FS.writeFile('/home/pyodide/bro/turtle.py', TURTLE);
+  py.FS.writeFile('/home/pyodide/bro/_bro.py', BRO);
+  py.runPython("import sys, importlib\nsys.path.insert(0, '/home/pyodide/bro')\nsys.modules.pop('turtle', None)\nimportlib.invalidate_caches()");
+  POST({t:'ready', v:py.runPython('import sys\nsys.version.split()[0]')});
+})();
+ready.catch(e => POST({t:'fail', s:String(e && e.message || e)}));
+const MPL = `
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as _plt, io as _io, base64 as _b64
+from js import sendImg as _send
+def _show(*a, **k):
+    for n in _plt.get_fignums():
+        f = _plt.figure(n); b = _io.BytesIO()
+        f.savefig(b, format='png', dpi=144, bbox_inches='tight')
+        _send(_b64.b64encode(b.getvalue()).decode())
+    _plt.close('all')
+_plt.show = _show
+`;
+function clean(msg) {
+  const lines = msg.split('\n');
+  let i = lines.findIndex(l => l.includes('File "main.py"'));
+  if (i < 0) i = lines.findIndex(l => l.includes('File "<exec>"'));
+  if (i < 0) return msg;
+  return 'Traceback (most recent call last):\n' + lines.slice(i).filter(l => !l.includes('/home/pyodide/bro/')).join('\n');
+}
+return async data => {
+  await ready;
+  const {code, stdin, inputs, seed} = data;
+  let need = false;
+  const lines = stdin.length ? stdin.replace(/\n$/, '').split('\n') : [];
+  let i = 0;
+  py.setStdin({stdin: () => i < lines.length ? lines[i++] : undefined});
+  const t0 = performance.now();
+  let ok = true;
+  const tur = /\bturtle\b/.test(code), mpl = /matplotlib|pyplot/.test(code);
+  try {
+    await py.loadPackagesFromImports(code, {messageCallback: m => POST({t:'info', s:m}), errorCallback: m => POST({t:'info', s:m})});
+    py.globals.set('_src', code);
+    const missing = py.runPython("from pyodide.code import find_imports as _fi\nimport importlib.util as _iu\n_m=[]\ntry:\n    _m=[x for x in _fi(_src) if _iu.find_spec(x) is None]\nexcept Exception:\n    pass\n_m").toJs();
+    if (missing.length) {
+      await py.loadPackage('micropip');
+      const mp = py.pyimport('micropip');
+      const MAP = {cv2:'opencv-python', PIL:'pillow', sklearn:'scikit-learn', yaml:'pyyaml', bs4:'beautifulsoup4', skimage:'scikit-image'};
+      for (const m of missing) {
+        POST({t:'info', s:'Installing ' + (MAP[m] || m) + ' from PyPI…'});
+        try { await mp.install(MAP[m] || m); }
+        catch (e) { POST({t:'info', s:'Could not install ' + (MAP[m] || m) + '. It may need system access or the network may be blocked.'}); }
+      }
+      mp.destroy();
+    }
+    if (mpl) await py.runPythonAsync(MPL);
+    if (tur) py.runPython('import turtle as _t\n_t._reset()');
+    py.globals.set('_bro_q', py.toPy(lines.concat(inputs || [])));
+    py.globals.set('_bro_stop', () => POST({t:'mute'}));
+    py.runPython('import _bro\n_bro.prepare(_bro_q, ' + (seed | 0) + ', ' + (/numpy/.test(code) ? 'True' : 'False') + ', _bro_stop)');
+    i = lines.length;
+    const ns = py.toPy({__name__: '__main__'});
+    try {
+      await py.runPythonAsync(code, {globals: ns, filename: 'main.py'});
+      if (tur) await py.runPythonAsync('import turtle as _t\n_t._finish()');
+    } catch (e) {
+      if (/NeedInput/.test(String(e && e.message))) need = true; else throw e;
+    } finally {
+      try { py.runPython('import _bro\n_bro.cleanup()'); } catch {}
+      if (mpl) await py.runPythonAsync(need ? 'import matplotlib.pyplot as _p\n_p.close("all")' : 'import matplotlib.pyplot as _p\n_p.show()');
+      if (tur) py.runPython('import turtle as _t\n_t._flush()');
+      ns.destroy();
+    }
+  } catch (err) {
+    ok = false;
+    let m = clean(String(err.message || err));
+    if (m.includes('EOFError')) m += '\n(sys.stdin ran out of lines. Use input(), or add lines in Pre-fill input.)';
+    POST({t:'err', s:'\n' + m});
+  }
+  POST({t:'done', ok, need, ms: performance.now() - t0});
+};
+}
+{
+const $ = id => document.getElementById(id);
+const code = $('code'), gut = $('gut'), out = $('out'), stdin = $('stdin');
+const runB = $('run'), stopB = $('stop'), dot = $('dot'), status = $('status');
+
+const EX = [
+  ['Hello world', 'print("Hello, world!")\nname = input("What is your name? ")\nprint(f"Nice to meet you, {name}!")\n', ''],
+  ['Sum of two numbers', 'a = int(input("Enter first number: "))\nb = int(input("Enter second number: "))\nprint("Sum =", a + b)\n', ''],
+  ['Even or odd', 'n = int(input("Enter a number: "))\nif n % 2 == 0:\n    print(n, "is even")\nelse:\n    print(n, "is odd")\n', ''],
+  ['Star pattern', 'rows = 5\nfor i in range(1, rows + 1):\n    print(" " * (rows - i) + "* " * i)\n', ''],
+  ['Factorial (function)', 'def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nfor k in range(1, 8):\n    print(f"{k}! = {factorial(k)}")\n', ''],
+  ['Lists and loops', 'marks = [78, 92, 65, 88, 54]\nprint("Highest:", max(marks))\nprint("Lowest:", min(marks))\nprint("Average:", round(sum(marks) / len(marks), 2))\nprint("Passed:", [m for m in marks if m >= 60])\n', ''],
+  ['NumPy arrays', 'import numpy as np\n\na = np.array([[1, 2], [3, 4]])\nb = np.array([[5, 6], [7, 8]])\nprint("A + B =\\n", a + b)\nprint("A x B =\\n", a @ b)\nprint("Inverse of A =\\n", np.linalg.inv(a))\nprint("Mean of A:", a.mean())\n', ''],
+  ['Matplotlib plot', 'import numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.linspace(0, 2 * np.pi, 200)\nplt.plot(x, np.sin(x), label="sin x")\nplt.plot(x, np.cos(x), label="cos x")\nplt.title("Sine and cosine")\nplt.xlabel("x")\nplt.legend()\nplt.grid(True)\nplt.show()\n', ''],
+  ['Turtle: square', 'import turtle\n\nt = turtle.Turtle()\nt.shape("turtle")\nt.color("green")\nt.pensize(3)\n\nfor _ in range(4):\n    t.forward(150)\n    t.left(90)\n\nturtle.done()\n', ''],
+  ['Turtle: filled star', 'import turtle\n\nt = turtle.Turtle()\nt.color("gold", "orange")\nt.pensize(2)\nt.penup()\nt.goto(-100, 30)\nt.pendown()\n\nt.begin_fill()\nfor _ in range(5):\n    t.forward(200)\n    t.right(144)\nt.end_fill()\n\nt.penup()\nt.goto(-40, -120)\nt.write("Bro!", font=("Arial", 24, "bold"))\nt.hideturtle()\nturtle.done()\n', ''],
+  ['Turtle: colour spiral', 'import turtle\n\nscreen = turtle.Screen()\nscreen.bgcolor("black")\nt = turtle.Turtle()\nt.speed(10)\ncolors = ["red", "orange", "yellow", "green", "cyan", "violet"]\n\nfor i in range(120):\n    t.pencolor(colors[i % 6])\n    t.width(i // 40 + 1)\n    t.forward(i * 3)\n    t.left(59)\n\nturtle.done()\n', ''],
+  ['Turtle: flower of circles', 'import turtle\n\nt = turtle.Turtle()\nt.speed(0)\nturtle.colormode(255)\n\nfor i in range(36):\n    t.pencolor(200, i * 7, 255 - i * 7)\n    t.circle(100)\n    t.left(10)\n\nt.hideturtle()\nturtle.done()\n', ''],
+];
+$('ex').innerHTML += EX.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+
+/* ---------- copy, download, toast ---------- */
+let dl = null;
+try { if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dl = d; }).catch(() => {}); } catch {}
+let toastT;
+function toast(msg) {
+  let t = document.querySelector('.toast');
+  if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600);
+}
+function stamp() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; }
+async function saveFile(name, blob) {
+  if (dl) {
+    try { await dl.save({filename: name, data: blob}); toast('Saved ' + name); return; }
+    catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') return;
+      if (c === 'rate_limited') { toast('Please wait a moment, then try again.'); return; }
+      if (c === 'host_unavailable') { toast('This app can’t save files. Use Copy, or open BroCompiler in a browser.'); return; }
+    }
+  }
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    toast('Downloading ' + name);
+  } catch { toast('Download isn’t allowed here. Use Copy instead.'); }
+}
+async function copyImage(blobPromise) {
+  try {
+    if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) throw 0;
+    await navigator.clipboard.write([new ClipboardItem({'image/png': blobPromise})]);
+    toast('Image copied. Paste it into Word, WhatsApp or anywhere.');
+  } catch { toast('Copying images isn’t allowed here. Use Download PNG.'); }
+}
+const b64Blob = b64 => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], {type: 'image/png'}); };
+
+const store = (k, v) => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
+code.value = store('pyc-code') ?? EX[0][1];
+stdin.value = store('bro-in') ?? '';
+
+function lines() {
+  const n = code.value.split('\n').length;
+  let s = ''; for (let i = 1; i <= n; i++) s += i + '\n';
+  gut.textContent = s;
+  gut.scrollTop = code.scrollTop;
+}
+lines();
+code.addEventListener('scroll', () => gut.scrollTop = code.scrollTop);
+code.addEventListener('input', () => { lines(); store('pyc-code', code.value); });
+stdin.addEventListener('input', () => store('bro-in', stdin.value));
+
+function insert(t) {
+  code.setRangeText(t, code.selectionStart, code.selectionEnd, 'end');
+  code.dispatchEvent(new Event('input'));
+}
+code.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); return; }
+  const s = code.selectionStart, ls = code.value.lastIndexOf('\n', s - 1) + 1;
+  if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); insert('    '); return; }
+  if (e.key === 'Tab' && e.shiftKey) {
+    e.preventDefault();
+    const m = code.value.slice(ls).match(/^ {1,4}/);
+    if (m) { code.setRangeText('', ls, ls + m[0].length, 'preserve'); code.dispatchEvent(new Event('input')); }
+    return;
+  }
+  if (e.key === 'Enter' && !e.isComposing) {
+    e.preventDefault();
+    const cur = code.value.slice(ls, s);
+    let ind = cur.match(/^\s*/)[0];
+    if (/:\s*$/.test(cur)) ind += '    ';
+    insert('\n' + ind);
+    return;
+  }
+  if (e.key === 'Backspace' && s === code.selectionEnd) {
+    const before = code.value.slice(ls, s);
+    if (before.length && /^ +$/.test(before) && before.length % 4 === 0) {
+      e.preventDefault(); code.setRangeText('', s - 4, s, 'end'); code.dispatchEvent(new Event('input'));
+    }
+  }
+});
+
+$('ex').addEventListener('change', e => {
+  const x = EX[e.target.value]; if (!x) return;
+  code.value = x[1]; stdin.value = x[2];
+  code.dispatchEvent(new Event('input')); stdin.dispatchEvent(new Event('input'));
+  e.target.value = '';
+});
+$('reset').addEventListener('click', () => { code.value = ''; stdin.value = ''; code.dispatchEvent(new Event('input')); stdin.dispatchEvent(new Event('input')); code.focus(); });
+
+async function copy(text, btn) {
+  const old = btn.textContent; let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch {
+    try { const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch {}
+  }
+  btn.textContent = ok ? 'Copied' : 'Copy failed';
+  setTimeout(() => btn.textContent = old, 1400);
+}
+$('copy').addEventListener('click', e => copy(code.value, e.currentTarget));
+$('copyout').addEventListener('click', e => copy(out.innerText, e.currentTarget));
+$('saveout').addEventListener('click', () => {
+  const t = out.querySelector('.empty') ? '' : out.innerText;
+  if (!t.trim()) { toast('Nothing to save yet. Run your program first.'); return; }
+  saveFile('brocompiler-output-' + stamp() + '.txt', new Blob([t], {type: 'text/plain'}));
+});
+$('savepy').addEventListener('click', () => saveFile('main.py', new Blob([code.value], {type: 'text/x-python'})));
+if (window.claude) $('savepy').hidden = true;
+const themeB = $('theme'), mq = matchMedia('(prefers-color-scheme: dark)');
+function effTheme() { const t = document.documentElement.dataset.theme; return t === 'dark' || t === 'light' ? t : (mq.matches ? 'dark' : 'light'); }
+function showTheme() {
+  const d = effTheme() === 'dark';
+  themeB.classList.toggle('dark', d);
+  themeB.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode');
+}
+themeB.addEventListener('click', () => {
+  const next = effTheme() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('bro-theme', next); } catch {}
+  showTheme();
+});
+try { mq.addEventListener('change', showTheme); } catch {}
+new MutationObserver(showTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+showTheme();
+const dlg = $('libdlg');
+$('libs').addEventListener('click', () => { try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); } });
+$('libx').addEventListener('click', () => { try { dlg.close(); } catch { dlg.removeAttribute('open'); } });
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+$('clear').addEventListener('click', () => { out.innerHTML = ''; $('time').textContent = ''; tStop(); tReset(); tSeen = false; $('tbar').hidden = true; });
+
+function tab(n) {
+  $('tab-c').setAttribute('aria-selected', n === 'c');
+  $('tab-t').setAttribute('aria-selected', n === 't');
+  out.hidden = n !== 'c'; $('tp').hidden = n !== 't';
+  $('skip').hidden = n !== 't' || !tq.length;
+  $('copyout').hidden = n !== 'c';
+  $('saveout').hidden = n !== 'c';
+}
+$('tab-c').addEventListener('click', () => tab('c'));
+$('tab-t').addEventListener('click', () => tab('t'));
+
+/* ---------- turtle canvas ---------- */
+const tc = $('tc'), tx = tc.getContext('2d'), S = 2;
+let TW = 640, TH = 480, tbg = 'white', paper, pc, turts = new Map(), tq = [], tRAF = 0, skip = false;
+const X = x => (TW / 2 + x) * S, Y = y => (TH / 2 - y) * S;
+const SH = {
+  classic: [[0,0],[-5,-9],[0,-7],[5,-9]],
+  arrow: [[-10,0],[10,0],[0,10]],
+  turtle: [[0,16],[-2,14],[-1,10],[-4,7],[-7,9],[-9,8],[-6,5],[-7,1],[-5,-3],[-8,-6],[-6,-8],[-4,-5],[0,-7],[4,-5],[6,-8],[8,-6],[5,-3],[7,1],[6,5],[9,8],[7,9],[4,7],[1,10],[2,14]],
+  square: [[10,-10],[10,10],[-10,10],[-10,-10]],
+  triangle: [[10,-5.77],[0,11.55],[-10,-5.77]],
+  circle: Array.from({length: 20}, (_, i) => [10 * Math.cos(i * Math.PI / 10), 10 * Math.sin(i * Math.PI / 10)])
+};
+function tSize() {
+  tc.width = TW * S; tc.height = TH * S;
+  paper = document.createElement('canvas'); paper.width = TW * S; paper.height = TH * S;
+  pc = paper.getContext('2d'); pc.lineCap = 'round'; pc.lineJoin = 'round';
+  tDraw();
+}
+function tReset() { TW = 640; TH = 480; tbg = 'white'; turts = new Map(); tq = []; skip = false; $('ttl').textContent = 'Turtle drawings from your program appear here.'; tSize(); }
+function tStop() { tq = []; if (tRAF) cancelAnimationFrame(tRAF); tRAF = 0; $('skip').hidden = true; }
+function T(id) {
+  if (!turts.has(id)) turts.set(id, {x:0, y:0, h:0, vis:true, shape:'classic', pc:'black', fc:'black', sw:1, sl:1});
+  return turts.get(id);
+}
+function seg(x0, y0, x1, y1, col, w) {
+  pc.strokeStyle = '#000'; pc.strokeStyle = col; pc.lineWidth = Math.max(1, +w || 1) * S;
+  pc.beginPath(); pc.moveTo(X(x0), Y(y0)); pc.lineTo(X(x1), Y(y1)); pc.stroke();
+}
+function drawShape(c, t) {
+  const p = SH[t.shape]; if (!p) return;
+  const r = t.h * Math.PI / 180, fx = Math.cos(r), fy = Math.sin(r);
+  c.beginPath();
+  p.forEach(([a, b], i) => {
+    a *= t.sw; b *= t.sl;
+    const wx = t.x + b * fx + a * fy, wy = t.y + b * fy - a * fx;
+    i ? c.lineTo(X(wx), Y(wy)) : c.moveTo(X(wx), Y(wy));
+  });
+  c.closePath();
+  c.fillStyle = '#000'; c.fillStyle = t.fc; c.fill();
+  c.strokeStyle = '#000'; c.strokeStyle = t.pc; c.lineWidth = S; c.stroke();
+}
+function tDraw() {
+  tx.fillStyle = '#fff'; tx.fillStyle = tbg; tx.fillRect(0, 0, tc.width, tc.height);
+  tx.drawImage(paper, 0, 0);
+  for (const t of turts.values()) if (t.vis) drawShape(tx, t);
+}
+function apply(o) {
+  switch (o[0]) {
+    case 'st': { const [, id, x, y, h, vis, shape, pcol, fcol, sw, sl] = o; turts.set(id, {x, y, h, vis, shape, pc:pcol, fc:fcol, sw, sl}); break; }
+    case 'h': T(o[1]).h = o[2]; break;
+    case 'fl': pc.fillStyle = '#000'; pc.fillStyle = o[2]; pc.beginPath(); o[1].forEach(([x, y], i) => i ? pc.lineTo(X(x), Y(y)) : pc.moveTo(X(x), Y(y))); pc.closePath(); pc.fill(); break;
+    case 'seg': seg(o[1], o[2], o[3], o[4], o[5], o[6]); break;
+    case 'dot': pc.fillStyle = '#000'; pc.fillStyle = o[4]; pc.beginPath(); pc.arc(X(o[1]), Y(o[2]), Math.max(0.5, o[3] / 2) * S, 0, 7); pc.fill(); break;
+    case 'tx': {
+      const [, x, y, s, col, fam, size, sty, al] = o;
+      pc.fillStyle = '#000'; pc.fillStyle = col;
+      pc.font = `${/italic/.test(sty) ? 'italic ' : ''}${/bold/.test(sty) ? 'bold ' : ''}${Math.max(4, size * 1.35 * S)}px ${fam}, sans-serif`;
+      pc.textAlign = al; pc.textBaseline = 'alphabetic';
+      String(s).split('\n').forEach((ln, i) => pc.fillText(ln, X(x), Y(y) + i * size * 1.6 * S));
+      break;
+    }
+    case 'sp': drawShape(pc, {x:o[1], y:o[2], h:o[3], shape:o[4], pc:o[5], fc:o[6], sw:o[7], sl:o[8]}); break;
+    case 'clr': pc.clearRect(0, 0, paper.width, paper.height); break;
+    case 'bg': tbg = o[1]; break;
+    case 'sz': TW = o[1]; TH = o[2]; tSize(); break;
+    case 'tt': $('ttl').textContent = o[1]; break;
+  }
+}
+const rate = sp => sp <= 0 ? Infinity : sp * sp * 0.8 + 2;
+function tTick() {
+  tRAF = 0;
+  let units = 1;
+  const end = performance.now() + 14;
+  while (tq.length && performance.now() < end) {
+    const o = tq[0];
+    if (o[0] === 'mv') {
+      const [, id, x0, y0, x1, y1, dn, col, w, sp] = o, t = T(id);
+      const d = Math.hypot(x1 - x0, y1 - y0), r = skip ? Infinity : rate(sp);
+      if (r === Infinity || d === 0) { if (dn && d > 0) seg(t.x, t.y, x1, y1, col, w); t.x = x1; t.y = y1; tq.shift(); continue; }
+      if (units <= 0) break;
+      const done = o.p || 0, go = Math.min(units * r, d - done), f = (done + go) / d;
+      const nx = x0 + (x1 - x0) * f, ny = y0 + (y1 - y0) * f;
+      if (dn) seg(t.x, t.y, nx, ny, col, w);
+      t.x = nx; t.y = ny; o.p = done + go; units -= go / r;
+      if (o.p >= d - 1e-9) { t.x = x1; t.y = y1; tq.shift(); }
+      continue;
+    }
+    tq.shift(); apply(o);
+  }
+  tDraw();
+  if (tq.length) tRAF = requestAnimationFrame(tTick);
+  else $('skip').hidden = true;
+}
+let tSeen = false;
+function tFeed(ops) {
+  if (!tSeen) { tSeen = true; tab('t'); $('tbar').hidden = false; if (/appear here/.test($('ttl').textContent)) $('ttl').textContent = ''; }
+  for (const o of ops) tq.push(o);
+  if (!$('tp').hidden) $('skip').hidden = false;
+  if (!tRAF) tRAF = requestAnimationFrame(tTick);
+}
+$('skip').addEventListener('click', () => { skip = true; });
+function tExport() {
+  const c = document.createElement('canvas'); c.width = paper.width; c.height = paper.height;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillStyle = tbg; x.fillRect(0, 0, c.width, c.height); x.drawImage(paper, 0, 0);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+$('tcopy').addEventListener('click', () => copyImage(tExport()));
+$('tsave').addEventListener('click', async () => { const b = await tExport(); if (b) saveFile('brocompiler-turtle-' + stamp() + '.png', b); });
+tSize();
+
+/* ---------- running ---------- */
+function say(cls, text) { dot.className = 'dot ' + cls; status.textContent = text; }
+function put(cls, s) {
+  if (out.querySelector('.empty')) out.innerHTML = '';
+  const last = out.lastElementChild;
+  if (last && last.tagName === 'SPAN' && last.className === cls) last.textContent += s;
+  else { const sp = document.createElement('span'); sp.className = cls; sp.textContent = s; out.appendChild(sp); }
+  out.scrollTop = out.scrollHeight;
+}
+
+const BASE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+const TSRC = $('tpy').textContent, BSRC = $('bpy').textContent;
+let sess = null, seen = {out:0, err:0, img:0, tur:0}, muted = false, waiting = false;
+function text(kind, cls, s) {
+  if (muted || !sess) return;
+  seen[kind] += s.length;
+  const extra = seen[kind] - sess.shown[kind];
+  if (extra > 0) { put(cls, s.slice(Math.max(0, s.length - extra))); sess.shown[kind] = seen[kind]; }
+}
+let worker = null, mainRun = null, mode = '', ready = false, busy = false, url, alive = false, tickT = 0, t0b = 0;
+function onMsg(d) {
+    if (d.t === 'step') { logStep(d.s); return; }
+    if (d.t === 'ready') { logStep('Ready.'); ready = true; clearInterval(tickT); out.innerHTML = '<span class="empty">Press Run to see your program\'s output here.</span>'; runB.disabled = false; say('ok', 'Python ' + d.v + ' ready' + (mode === 'main' ? ' (compatibility mode)' : '')); }
+    else if (d.t === 'fail') { logStep('Failed: ' + d.s); clearInterval(tickT); if (mode !== 'main') { killWorker(); bootMain(); } else say('bad', 'Could not start Python: ' + d.s); }
+    else if (d.t === 'out') text('out', '', d.s);
+    else if (d.t === 'err') text('err', 'e', d.s);
+    else if (d.t === 'mute') muted = true;
+    else if (d.t === 'info') put('i', d.s + '\n');
+    else if (d.t === 'tur') {
+      if (!sess) return;
+      let ops; try { ops = JSON.parse(d.s); } catch { return; }
+      const start = seen.tur; seen.tur += ops.length;
+      const keep = ops.slice(Math.max(0, sess.shown.tur - start));
+      sess.shown.tur = Math.max(sess.shown.tur, seen.tur);
+      if (keep.length) tFeed(keep);
+    }
+    else if (d.t === 'img') {
+      if (!sess) return;
+      seen.img++; if (seen.img <= sess.shown.img) return; sess.shown.img = seen.img;
+      if (out.querySelector('.empty')) out.innerHTML = '';
+      const n = out.querySelectorAll('.fig').length + 1;
+      const fig = document.createElement('figure'); fig.className = 'fig';
+      const im = new Image(); im.alt = 'Plot ' + n + ' from your program'; im.src = 'data:image/png;base64,' + d.s;
+      const bar = document.createElement('div'); bar.className = 'fbar';
+      bar.innerHTML = '<b></b><button data-a="copy">Copy image</button><button data-a="save">Download PNG</button>';
+      bar.querySelector('b').textContent = 'Plot ' + n;
+      bar.addEventListener('click', ev => {
+        const a = ev.target.dataset && ev.target.dataset.a; if (!a) return;
+        const blob = b64Blob(d.s);
+        if (a === 'copy') copyImage(Promise.resolve(blob)); else saveFile('brocompiler-plot-' + n + '-' + stamp() + '.png', blob);
+      });
+      fig.append(im, bar); out.appendChild(fig);
+      out.scrollTop = out.scrollHeight;
+    }
+    else if (d.t === 'done') {
+      if (d.need && d.ok && sess) { askInput(); return; }
+      waiting = false; busy = false; runB.disabled = false; stopB.disabled = true;
+      $('time').textContent = (d.ok ? 'Finished' : 'Error') + ' in ' + (d.ms / 1000).toFixed(2) + ' s';
+      say(d.ok ? 'ok' : 'bad', d.ok ? 'Ran successfully' : 'Finished with an error');
+      if (!d.ok && tSeen) tab('c');
+    }
+  
+}
+function startTick() {
+  t0b = Date.now(); clearInterval(tickT);
+  tickT = setInterval(() => {
+    if (ready) { clearInterval(tickT); return; }
+    const s = Math.round((Date.now() - t0b) / 1000);
+    say('', 'Loading Python… ' + s + 's' + (s > 40 ? ' (slow connection, still trying)' : ''));
+  }, 1000);
+}
+const steps = [];
+function logStep(s) {
+  const sec = ((Date.now() - t0b) / 1000).toFixed(1);
+  steps.push(sec + 's  ' + s);
+  if (!ready) { out.innerHTML = ''; const sp = document.createElement('span'); sp.className = 'i'; sp.textContent = 'Loading log (send a screenshot of this if Python doesn\u2019t start):\n' + steps.join('\n'); out.appendChild(sp); }
+}
+function killWorker() { try { worker && worker.terminate(); } catch {} worker = null; }
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('blocked')); document.head.appendChild(s); });
+}
+async function bootMain() {
+  if (mode === 'main') return;
+  mode = 'main'; stopB.disabled = true; stopB.title = 'Stop is not available in compatibility mode';
+  logStep('Switching to compatibility mode (loading Python on the page)…');
+  try { if (!window.loadPyodide) await loadScript(BASE + 'pyodide.js'); logStep('pyodide.js loaded on the page.'); }
+  catch { clearInterval(tickT); logStep('Could not load pyodide.js from cdn.jsdelivr.net.'); say('bad', 'Can\u2019t download Python from cdn.jsdelivr.net. The network may be blocking it.'); return; }
+  mainRun = ENGINE(window, d => onMsg(d), TSRC, BASE, BSRC);
+}
+function boot() {
+  ready = false; runB.disabled = true; say('', 'Loading Python…'); startTick();
+  if (mode === 'main') return;
+  try {
+    url = url || URL.createObjectURL(new Blob([
+      "postMessage({t:'alive'});\nself.addEventListener('unhandledrejection', e => postMessage({t:'step', s:'Error: ' + (e.reason && e.reason.message || e.reason)}));\nconst BASE=" + JSON.stringify(BASE) + ";\npostMessage({t:'step', s:'Background worker running, fetching pyodide.js…'});\nimportScripts(BASE + 'pyodide.js');\npostMessage({t:'step', s:'pyodide.js loaded.'});\n" +
+      "const RUN=(" + ENGINE.toString() + ")(self, m => postMessage(m), " + JSON.stringify(TSRC) + ", BASE, " + JSON.stringify(BSRC) + ");\nonmessage = e => RUN(e.data);"
+    ], {type: 'text/javascript'}));
+    worker = new Worker(url);
+    logStep('Creating background worker…');
+  } catch (e) { logStep('Background worker blocked: ' + (e && e.message)); worker = null; bootMain(); return; }
+  alive = false;
+  worker.onmessage = ({data: d}) => { if (d.t === 'alive') { alive = true; return; } onMsg(d); };
+  worker.onerror = ev => { try { ev.preventDefault(); } catch {} logStep('Worker error: ' + (ev && ev.message || 'unknown')); if (!ready) { killWorker(); bootMain(); } };
+  setTimeout(() => { if (!alive && !ready && worker) { logStep('Worker did not start.'); killWorker(); bootMain(); } }, 5000);
+  setTimeout(() => { if (!ready && worker && mode !== 'main') { logStep('No progress in the background worker after 35 s.'); killWorker(); bootMain(); } }, 35000);
+}
+function run() {
+  if (!ready || busy) return;
+  const old = out.querySelector('.cin'); if (old) old.remove();
+  busy = true; runB.disabled = true; stopB.disabled = false;
+  out.innerHTML = ''; $('time').textContent = '';
+  tStop(); tReset(); tSeen = false; $('tbar').hidden = true; tab('c');
+  sess = {code: code.value, stdin: stdin.value, inputs: [], seed: (Math.random() * 1e9) | 0, shown: {out:0, err:0, img:0, tur:0}};
+  attempt();
+}
+function attempt() {
+  seen = {out:0, err:0, img:0, tur:0}; muted = false; waiting = false;
+  say('busy', 'Running…');
+  const job = {code: sess.code, stdin: sess.stdin, inputs: sess.inputs, seed: sess.seed};
+  if (mode === 'main') { stopB.disabled = true; setTimeout(() => mainRun(job), 40); }
+  else { stopB.disabled = false; worker.postMessage(job); }
+}
+function askInput() {
+  waiting = true; busy = false; runB.disabled = false; stopB.disabled = false;
+  say('busy', 'Waiting for your input…');
+  tab('c');
+  if (out.querySelector('.empty')) out.innerHTML = '';
+  const f = document.createElement('input');
+  f.className = 'cin mono'; f.setAttribute('aria-label', 'Program input. Type and press Enter');
+  f.autocomplete = 'off'; f.spellcheck = false; f.setAttribute('autocapitalize', 'off'); f.setAttribute('enterkeyhint', 'send');
+  out.appendChild(f); out.scrollTop = out.scrollHeight;
+  setTimeout(() => f.focus(), 30);
+  f.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    const v = f.value; f.remove();
+    if (!sess || !waiting) return;
+    sess.inputs.push(v); busy = true; runB.disabled = true;
+    attempt();
+  });
+}
+runB.addEventListener('click', run);
+stopB.addEventListener('click', () => {
+  if (waiting) { const f = out.querySelector('.cin'); if (f) f.remove(); waiting = false; sess = null; stopB.disabled = true; put('e', '\n■ Stopped.\n'); say('ok', 'Stopped'); return; }
+  if (mode === 'main') return;
+  killWorker(); busy = false; stopB.disabled = true; tStop();
+  put('e', '\n■ Stopped by user.\n');
+  $('time').textContent = 'Stopped';
+  boot();
+});
+boot();
+}
+</script>
+</body>
+</html>
