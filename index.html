@@ -1307,6 +1307,7 @@ function boot() {
 }
 function run() {
   if (!ready || busy) return;
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: 'run', title: 'Pressed Run', event: true}); } catch {}
   const old = out.querySelector('.cin'); if (old) old.remove();
   busy = true; runB.disabled = true; stopB.disabled = false;
   out.innerHTML = ''; $('time').textContent = '';
@@ -1352,5 +1353,6 @@ stopB.addEventListener('click', () => {
 boot();
 }
 </script>
+<script data-goatcounter="https://brocompiler.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
