@@ -24,6 +24,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BroCompiler","url":"https://bronincyriac-cell.github.io/brocompiler/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (runs in the browser)","description":"Free online Python compiler and IDE for students with turtle graphics, matplotlib, numpy, pandas and console input.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='118' fill='%2300463C'/><path d='M150 128 L372 256 L150 384 L222 256 Z' fill='%23E6F5C8' stroke='%23E6F5C8' stroke-width='30' stroke-linejoin='round'/><rect x='300' y='352' width='96' height='32' rx='16' fill='%23FF6F59'/></svg>">
 <meta name="claude:search" content="BroCompiler, a clean online Python compiler for students that runs code in the browser with nothing to install. Write code, give input, press Run and see console output, errors, matplotlib plots and animated turtle drawings, then copy or download images and output. Like an online IDE or code playground with numpy, pandas and more built in.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -86,6 +87,27 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px sol
 .gut{background:var(--gut);color:var(--mute);text-align:right;padding:14px 10px 14px 8px;font-size:14px;line-height:1.6;user-select:none;overflow:hidden;white-space:pre;min-width:46px}
 #code{flex:1;border:0;resize:none;background:transparent;color:var(--code);font-size:15px;line-height:1.6;padding:14px;white-space:pre;overflow:auto;tab-size:4}
 #code:focus,#stdin:focus{outline:none}
+.ed .CodeMirror{flex:1;height:auto;align-self:stretch;background:transparent;color:var(--code);font:15px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.ed .CodeMirror-lines{padding:14px 0}
+.ed .CodeMirror pre.CodeMirror-line,.ed .CodeMirror pre.CodeMirror-line-like{padding:0 14px}
+.ed .CodeMirror-gutters{background:var(--gut);border-right:0}
+.ed .CodeMirror-linenumber{color:var(--mute);padding:0 10px 0 8px;min-width:28px}
+.ed .CodeMirror-cursor{border-left:2px solid light-dark(#00463c,#9fd36a)}
+.ed .cm-al{background:light-dark(#f1f6ef,#16241f)}
+.ed .CodeMirror-selected,.ed .CodeMirror-focused .CodeMirror-selected{background:light-dark(#cfe6c3,#2a473d)}
+.ed .CodeMirror-line::selection,.ed .CodeMirror-line>span::selection,.ed .CodeMirror-line>span>span::selection{background:light-dark(#cfe6c3,#2a473d)}
+.ed .cm-keyword{color:light-dark(#8b2fc9,#c792ea);font-weight:600}
+.ed .cm-builtin{color:light-dark(#0b62c4,#82aaff)}
+.ed .cm-string{color:light-dark(#2b7a2f,#c3e88d)}
+.ed .cm-number{color:light-dark(#c25100,#f78c6c)}
+.ed .cm-comment{color:light-dark(#7d8c86,#6f8a82);font-style:italic}
+.ed .cm-def{color:light-dark(#005fa3,#7fdbff);font-weight:600}
+.ed .cm-variable-2{color:light-dark(#1d4f91,#a8cfff)}
+.ed .cm-operator{color:light-dark(#b0457a,#89ddff)}
+.ed .cm-meta{color:light-dark(#a06a00,#ffcb6b)}
+.ed .cm-self{color:light-dark(#c2185b,#f07178);font-style:italic}
+.ed .CodeMirror-matchingbracket{color:inherit!important;background:light-dark(#d6efc6,#2f5a4c);outline:1px solid light-dark(#7cb85a,#9fd36a)}
+.ed .CodeMirror-nonmatchingbracket{color:var(--coral)!important}
 .hint{font-size:13px;color:var(--mute);padding:6px 16px;border-top:1px solid var(--line)}
 .right{display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px}
 .pre summary{cursor:pointer;list-style:none}.pre summary::-webkit-details-marker{display:none}.pre summary span:first-child::before{content:'\25B8  '}.pre[open] summary span:first-child::before{content:'\25BE  '}.pre:not([open]) summary{border-bottom:0}
@@ -131,7 +153,7 @@ dialog::backdrop{background:#0008}
       <div class="gut mono" id="gut" aria-hidden="true">1</div>
       <textarea id="code" class="mono" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code"></textarea>
     </div>
-    <div class="hint">Ctrl + Enter to run · Tab indents · Libraries load by themselves when you import them</div>
+    <div class="hint">Ctrl + Enter to run · Tab indents · Ctrl + / comments a line · Libraries load by themselves when you import them</div>
   </section>
 
   <div class="right">
@@ -835,6 +857,9 @@ def _finish():
 </script>
 
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
 <script>
 function ENGINE(G, POST, TURTLE, BASE, BRO) {
 let py;
@@ -998,6 +1023,97 @@ function lines() {
 lines();
 code.addEventListener('scroll', () => gut.scrollTop = code.scrollTop);
 code.addEventListener('input', () => { lines(); store('pyc-code', code.value); });
+let cm = null;
+function setCode(v) { if (cm) cm.setValue(v); else { code.value = v; code.dispatchEvent(new Event('input')); } }
+function broPython(CM) {
+  const KW = new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case'.split(' '));
+  const BI = new Set('print input len range int float str list dict set tuple bool type abs min max sum round sorted reversed enumerate zip map filter open isinstance super object any all chr ord hex bin oct format divmod pow id help dir iter next slice Exception ValueError TypeError ZeroDivisionError IndexError KeyError NameError'.split(' '));
+  function str(stream, st) {
+    const q = st.q;
+    while (!stream.eol()) {
+      if (stream.match(q)) { st.q = null; return 'string'; }
+      if (stream.next() === '\\') stream.next();
+    }
+    if (q.length === 1) st.q = null;
+    return 'string';
+  }
+  CM.defineMode('bropython', () => ({
+    startState: () => ({q: null, defNext: false}),
+    token(stream, st) {
+      if (st.q) return str(stream, st);
+      if (stream.eatSpace()) return null;
+      const ch = stream.peek();
+      if (ch === '#') { stream.skipToEnd(); return 'comment'; }
+      if (stream.match(/^[rRbBuUfF]{0,2}("{3}|'{3}|"|')/, false)) {
+        stream.match(/^[rRbBuUfF]{0,2}/);
+        st.q = stream.match(/^("{3}|'{3}|"|')/)[0];
+        return str(stream, st);
+      }
+      if (stream.match(/^(0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|(\d[\d_]*\.?[\d_]*|\.\d+)([eE][+-]?\d+)?[jJ]?)/)) return 'number';
+      if (ch === '@') { stream.next(); stream.match(/^[\w.]+/); return 'meta'; }
+      if (stream.match(/^[A-Za-z_]\w*/)) {
+        const w = stream.current();
+        if (st.defNext) { st.defNext = false; return 'def'; }
+        if (w === 'def' || w === 'class') { st.defNext = true; return 'keyword'; }
+        if (KW.has(w)) return 'keyword';
+        if (w === 'self') return 'self';
+        if (BI.has(w)) return 'builtin';
+        if (stream.match(/^\s*\(/, false)) return 'variable-2';
+        return 'variable';
+      }
+      if (stream.match(/^[+\-*\/%=<>!&|^~]+/)) return 'operator';
+      stream.next();
+      return null;
+    },
+    lineComment: '#'
+  }));
+}
+function toggleComment(c) {
+  const a = c.getCursor('from').line, b = c.getCursor('to').line, ls = [];
+  for (let i = a; i <= b; i++) ls.push(c.getLine(i));
+  const all = ls.filter(l => l.trim()).every(l => /^\s*#/.test(l));
+  c.operation(() => {
+    for (let i = a; i <= b; i++) {
+      const l = c.getLine(i); if (!l.trim()) continue;
+      if (all) { const m = l.match(/^(\s*)# ?/); c.replaceRange(m[1], {line: i, ch: 0}, {line: i, ch: m[0].length}); }
+      else c.replaceRange('# ', {line: i, ch: l.match(/^\s*/)[0].length});
+    }
+  });
+}
+if (window.CodeMirror) {
+  try {
+    const CM = window.CodeMirror;
+    broPython(CM);
+    cm = CM.fromTextArea(code, {
+      mode: 'bropython', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
+      matchBrackets: true, autoCloseBrackets: true, spellcheck: false, autocorrect: false, autocapitalize: false,
+      extraKeys: {
+        'Ctrl-Enter': () => run(), 'Cmd-Enter': () => run(),
+        'Ctrl-/': toggleComment, 'Cmd-/': toggleComment,
+        Tab: c => { if (c.somethingSelected()) c.indentSelection('add'); else c.replaceSelection(' '.repeat(4 - (c.getCursor().ch % 4)), 'end'); },
+        'Shift-Tab': c => c.indentSelection('subtract'),
+        Enter: c => {
+          const cur = c.getCursor(), before = c.getLine(cur.line).slice(0, cur.ch);
+          let ind = before.match(/^\s*/)[0];
+          if (/:\s*(#.*)?$/.test(before)) ind += '    ';
+          else if (/^\s*(return|pass|break|continue|raise)\b/.test(before) && ind.length >= 4) ind = ind.slice(4);
+          c.replaceSelection('\n' + ind, 'end');
+        },
+        Backspace: c => {
+          if (c.somethingSelected()) return CM.Pass;
+          const cur = c.getCursor(), before = c.getLine(cur.line).slice(0, cur.ch);
+          if (before.length && /^ +$/.test(before)) { const n = before.length % 4 || 4; c.replaceRange('', {line: cur.line, ch: cur.ch - n}, cur); return; }
+          return CM.Pass;
+        }
+      }
+    });
+    gut.hidden = true;
+    cm.on('change', () => { cm.save(); code.dispatchEvent(new Event('input')); });
+    let al = null;
+    const hl = () => { if (al) cm.removeLineClass(al, 'background', 'cm-al'); al = cm.addLineClass(cm.getCursor().line, 'background', 'cm-al'); };
+    cm.on('cursorActivity', hl); hl();
+  } catch (e) { cm = null; gut.hidden = false; }
+}
 stdin.addEventListener('input', () => store('bro-in', stdin.value));
 
 function insert(t) {
@@ -1032,11 +1148,11 @@ code.addEventListener('keydown', e => {
 
 $('ex').addEventListener('change', e => {
   const x = EX[e.target.value]; if (!x) return;
-  code.value = x[1]; stdin.value = x[2];
-  code.dispatchEvent(new Event('input')); stdin.dispatchEvent(new Event('input'));
+  setCode(x[1]); stdin.value = x[2];
+  stdin.dispatchEvent(new Event('input'));
   e.target.value = '';
 });
-$('reset').addEventListener('click', () => { code.value = ''; stdin.value = ''; code.dispatchEvent(new Event('input')); stdin.dispatchEvent(new Event('input')); code.focus(); });
+$('reset').addEventListener('click', () => { setCode(''); stdin.value = ''; stdin.dispatchEvent(new Event('input')); (cm || code).focus(); });
 
 async function copy(text, btn) {
   const old = btn.textContent; let ok = false;
