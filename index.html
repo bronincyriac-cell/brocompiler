@@ -77,17 +77,17 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px sol
 </header>
 
 <style>
-.work{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:16px max(3vw,16px) 24px;height:calc(100vh - 72px);min-height:580px}
-.pane{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.work{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px;padding:16px max(3vw,16px) 24px;height:calc(100vh - 72px);min-height:580px}
+.pane{min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
 .ph{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;color:var(--mute);min-height:52px;flex-wrap:wrap}
 .ph .r{margin-inline-start:auto;display:flex;gap:6px}
 .ph .l{display:flex;gap:6px;flex-wrap:wrap}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:0 14px;font-size:14px}
-.ed{flex:1;display:flex;overflow:hidden}
+.ed{flex:1;display:flex;overflow:hidden;min-height:0;position:relative}
 .gut{background:var(--gut);color:var(--mute);text-align:right;padding:14px 10px 14px 8px;font-size:14px;line-height:1.6;user-select:none;overflow:hidden;white-space:pre;min-width:46px}
 #code{flex:1;border:0;resize:none;background:transparent;color:var(--code);font-size:15px;line-height:1.6;padding:14px;white-space:pre;overflow:auto;tab-size:4}
 #code:focus,#stdin:focus{outline:none}
-.ed .CodeMirror{flex:1;height:auto;align-self:stretch;background:transparent;color:var(--code);font:15px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.ed .CodeMirror{position:absolute;inset:0;height:auto;background:transparent;color:var(--code);font:15px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
 .ed .CodeMirror-lines{padding:14px 0}
 .ed .CodeMirror pre.CodeMirror-line,.ed .CodeMirror pre.CodeMirror-line-like{padding:0 14px}
 .ed .CodeMirror-gutters{background:var(--gut);border-right:0}
@@ -140,7 +140,7 @@ dialog::backdrop{background:#0008}
 #tc{width:100%;height:auto;max-width:900px;border-radius:8px;box-shadow:0 1px 0 var(--line),0 6px 20px light-dark(#0001,#0006);background:#fff}
 #ttl{font-size:13px;color:var(--mute)}
 .meta{font-size:13px;color:var(--mute);font-weight:500}
-@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.ed{min-height:360px}#out{min-height:260px}#tp{min-height:300px}.right{grid-template-rows:auto auto}}
+@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:auto;min-height:0}.ed{height:60vh;min-height:320px;flex:none}#out{min-height:260px;max-height:70vh}#tp{min-height:300px}.right{grid-template-rows:auto auto}}
 @media(max-width:600px){.acts{margin-inline-start:0;width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr)}.acts select{max-width:none}.run{white-space:nowrap}.work{padding:12px 10px 20px;gap:12px}}
 </style>
 <main class="work">
