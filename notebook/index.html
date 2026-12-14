@@ -80,7 +80,14 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
 .tb .stop{border:2px solid var(--coral)}
 .tb .stop:disabled{opacity:.4;cursor:default}
 .tb .sep{width:1px;height:26px;background:var(--line)}
-@media(max-width:700px){.tb{position:static}.tbi{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;scrollbar-width:thin}.tbi>*{flex:none}#title{flex:none;font-size:17px}.tb .sep{display:none}}
+.more{position:relative}
+.more summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px;font-weight:600;padding:0 14px;border-radius:9px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"▾";font-size:12px}
+.more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:10;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;gap:4px;min-width:230px;box-shadow:0 10px 30px #0003}
+.more .menu button{text-align:left;width:100%;border:0;background:transparent}
+.more .menu button:hover{background:light-dark(#eef4ec,#1a2b26)}
+@media(max-width:700px){.more .menu{position:fixed;right:10px;left:10px;top:auto;bottom:10px;min-width:0}.tb{position:static}.tbi{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;scrollbar-width:thin}.tbi>*{flex:none}#title{flex:none;font-size:17px}.tb .sep{display:none}}
 </style>
 <div class="tb">
   <div class="tbi">
@@ -91,11 +98,16 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
     <button id="addtext">+ Text</button>
     <span class="sep" aria-hidden="true"></span>
     <button id="restart" title="Clear all variables and start Python fresh">Restart</button>
-    <button id="clearout">Clear outputs</button>
-    <button id="newnb">New</button>
-    <button id="opennb">Open .ipynb</button>
-    <button id="savenb">Save .ipynb</button>
-    <button id="exportpy">Export .py</button>
+    <button id="clearout">Clear</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="opennb" title="Open a Jupyter / Colab notebook (.ipynb) from your device">Upload notebook</button>
+    <button id="savenb" title="Download this notebook as .ipynb (works in Jupyter and Google Colab)">Download notebook</button>
+    <details class="more"><summary>More</summary>
+      <div class="menu">
+        <button id="newnb">New notebook</button>
+        <button id="exportpy">Download as Python (.py)</button>
+      </div>
+    </details>
     <input type="file" id="nbin" accept=".ipynb,application/json" hidden>
   </div>
 </div>
@@ -786,7 +798,7 @@ import os
 import sys
 import traceback
 
-os.environ.setdefault('MPLBACKEND', 'Agg')
+os.environ['MPLBACKEND'] = 'module://bromplbackend'
 import warnings
 warnings.filterwarnings('ignore', message=r'(?s).*Pyarrow will become a required dependency')
 from js import broResult, broStop, sendImg
@@ -960,7 +972,8 @@ function NBENGINE(G, POST, TURTLE, BASE, BRONB) {
     py.FS.mkdirTree('/home/pyodide/bro');
     py.FS.writeFile('/home/pyodide/bro/turtle.py', TURTLE);
     py.FS.writeFile('/home/pyodide/bro/_bronb.py', BRONB);
-    py.runPython("import os, sys, importlib\nos.environ['MPLBACKEND'] = 'Agg'\nsys.path.insert(0, '/home/pyodide/bro')\nsys.modules.pop('turtle', None)\nimportlib.invalidate_caches()\nimport _bronb");
+    py.FS.writeFile('/home/pyodide/bro/bromplbackend.py', "\"\"\"BroNotebooks matplotlib backend: draws with Agg and sends figures to the page on show().\"\"\"\nfrom matplotlib.backend_bases import FigureManagerBase as FigureManager\nfrom matplotlib.backends.backend_agg import FigureCanvasAgg as FigureCanvas\n\n\ndef show(*args, **kwargs):\n    import _bronb\n    _bronb._mpl_show()\n");
+    py.runPython("import os, sys, importlib\nos.environ['MPLBACKEND'] = 'module://bromplbackend'\nsys.path.insert(0, '/home/pyodide/bro')\nsys.modules.pop('turtle', None)\nimportlib.invalidate_caches()\nimport _bronb");
     POST({t:'ready', v:py.runPython('import sys\nsys.version.split()[0]')});
   })();
   ready.catch(e => POST({t:'fail', s:String(e && e.message || e)}));
@@ -1637,6 +1650,8 @@ async function openIpynb(file) {
   } catch { toast('That file is not a notebook (.ipynb) BroNotebooks can read.'); }
 }
 $('opennb').addEventListener('click', () => $('nbin').click());
+document.querySelectorAll('.more .menu button').forEach(b => b.addEventListener('click', () => b.closest('details').open = false));
+document.addEventListener('click', e => { const m = document.querySelector('.more'); if (m.open && !m.contains(e.target)) m.open = false; });
 $('nbin').addEventListener('change', e => { const f = e.target.files[0]; if (f) openIpynb(f); e.target.value = ''; });
 const WELCOME = [
   {type: 'md', src: '# Welcome to BroNotebooks\nA notebook runs Python in **cells**. Click a cell and press **Shift + Enter** to run it and move to the next one.\n\nVariables you create in one cell are available in the next ones, just like Jupyter.'},
