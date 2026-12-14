@@ -51,6 +51,10 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px sol
 .logo{width:42px;height:42px;flex:none;border-radius:11px;box-shadow:0 0 0 2px #0b5a4d}.logo svg{width:100%;height:100%;display:block}
 .top h1{font:700 clamp(22px,3vw,29px)/1.05 "DM Sans",Inter,sans-serif;margin:0;letter-spacing:-.01em}
 .top h1 span{color:var(--lime);font-weight:400}
+.sw{display:flex;background:#0b5a4d;border:1px solid #2c7b6d;border-radius:12px;padding:3px;gap:2px}
+.sw a{color:#d9efe6;text-decoration:none;font:600 14px Inter,sans-serif;padding:8px 14px;border-radius:9px;min-height:38px;display:grid;place-items:center}
+.sw a[aria-current]{background:var(--lime);color:#00332b}
+.sw a:focus-visible{outline:3px solid #9fd36a;outline-offset:2px}
 .lang{font:600 12px Inter,sans-serif;color:var(--lime);border:1px solid #2c7b6d;border-radius:99px;padding:3px 9px;white-space:nowrap}
 .libb{background:transparent;color:#fff;border:1px solid #2c7b6d;padding:0 14px}
 .thm{width:44px;padding:0;display:grid;place-items:center}.thm svg{width:20px;height:20px}.thm .sun{display:none}.thm.dark .sun{display:block}.thm.dark .moon{display:none}
@@ -68,6 +72,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px sol
 </style>
 <header class="top">
   <div class="brand"><div class="logo"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="118" fill="#00463C"/><path d="M150 128 L372 256 L150 384 L222 256 Z" fill="#E6F5C8" stroke="#E6F5C8" stroke-width="30" stroke-linejoin="round"/><rect x="300" y="352" width="96" height="32" rx="16" fill="#FF6F59"/></svg></div><h1>Bro<span>Compiler</span></h1><span class="lang">Python 3.12</span></div>
+  <nav class="sw" aria-label="Switch tool"><a href="./" aria-current="page">Editor</a><a href="notebook/">Notebook</a></nav>
   <div class="st"><i class="dot" id="dot"></i><span id="status">Loading Python…</span></div>
   <div class="acts">
     <button class="libb thm" id="theme" aria-label="Switch to dark mode" title="Switch light / dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
@@ -83,6 +88,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px sol
 .ph{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;color:var(--mute);min-height:52px;flex-wrap:wrap}
 .ph .r{margin-inline-start:auto;display:flex;gap:6px}
 .ph .l{display:flex;gap:6px;flex-wrap:wrap}
+.ph .l .ghost{padding:0 12px}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:0 14px;font-size:14px}
 .ed{flex:1;display:flex;overflow:hidden;min-height:0;position:relative}
 .gut{background:var(--gut);color:var(--mute);text-align:right;padding:14px 10px 14px 8px;font-size:14px;line-height:1.6;user-select:none;overflow:hidden;white-space:pre;min-width:46px}
@@ -109,6 +115,13 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px sol
 .ed .cm-self{color:light-dark(#c2185b,#f07178);font-style:italic}
 .ed .CodeMirror-matchingbracket{color:inherit!important;background:light-dark(#d6efc6,#2f5a4c);outline:1px solid light-dark(#7cb85a,#9fd36a)}
 .ed .CodeMirror-nonmatchingbracket{color:var(--coral)!important}
+.fstrip{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin;flex:none;background:light-dark(#f6f9f5,#111d1a)}
+.fstrip>span{font-size:13px;font-weight:600;color:var(--mute);flex:none;margin-right:2px}
+.chip{display:inline-flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden}
+.chip button{background:transparent;border:0;color:var(--ink);min-height:32px;font:500 13px "JetBrains Mono",monospace;padding:0 6px 0 12px;border-radius:0}
+.chip button+button{font:600 14px Inter,sans-serif;padding:0 10px;color:var(--mute);border-left:1px solid var(--line)}
+.chip button:hover{background:light-dark(#eef4ec,#1a2b26)}
+.fstrip .addf{flex:none;min-height:32px;font-size:13px;padding:0 12px;border-radius:999px;background:transparent;border:1px dashed var(--line);color:var(--mute)}
 .hint{font-size:13px;color:var(--mute);padding:6px 16px;border-top:1px solid var(--line)}
 .right{display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px}
 .pre summary{cursor:pointer;list-style:none}.pre summary::-webkit-details-marker{display:none}.pre summary span:first-child::before{content:'\25B8  '}.pre[open] summary span:first-child::before{content:'\25BE  '}.pre:not([open]) summary{border-bottom:0}
@@ -173,14 +186,15 @@ dialog::backdrop{background:#0008}
 #ttl{font-size:13px;color:var(--mute)}
 .meta{font-size:13px;color:var(--mute);font-weight:500}
 @media(max-width:820px){.work{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:auto;min-height:0}.ed{height:60vh;min-height:320px;flex:none}#out{min-height:260px;max-height:70vh}#tp{min-height:300px}.right{grid-template-rows:auto auto}}
-@media(max-width:600px){.acts{margin-inline-start:0;width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr)}.acts select{max-width:none;grid-column:1/-1}.run{white-space:nowrap}.work{padding:12px 10px 20px;gap:12px}}
+@media(max-width:600px){.sw{order:3}.sw a{padding:6px 12px}.acts{margin-inline-start:0;width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr)}.acts select{max-width:none;grid-column:1/-1}.run{white-space:nowrap}.work{padding:12px 10px 20px;gap:12px}}
 </style>
 <main class="work">
   <section class="pane" aria-label="Code editor">
     <div class="ph"><span>main.py</span>
-      <div class="l"><button class="ghost" id="copy">Copy code</button><button class="ghost" id="savepy">Download .py</button><button class="ghost" id="reset">New</button></div>
+      <div class="l"><button class="ghost" id="copy" title="Copy all code" aria-label="Copy code">Copy</button><button class="ghost" id="savepy">Download .py</button><button class="ghost" id="reset">New</button><button class="ghost" id="upf" title="Upload CSV, Excel, text or image files" aria-label="Upload file">Upload</button></div>
       <div class="r"><button class="stop" id="stop" disabled>Stop</button><button class="run" id="run" disabled title="Run (Ctrl + Enter)">▶ Run</button></div>
     </div>
+    <div class="fstrip" id="fstrip" hidden></div>
     <div class="ed">
       <div class="gut mono" id="gut" aria-hidden="true">1</div>
       <textarea id="code" class="mono" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code"></textarea>
@@ -263,7 +277,7 @@ dialog::backdrop{background:#0008}
     <details><summary>Is it a compiler or an interpreter?</summary><p>Python is run by an interpreter. BroCompiler is an online Python IDE with a built-in Python 3 interpreter that runs on your device, which is what most people mean by an online Python compiler.</p></details>
     <details><summary>Is BroCompiler free?</summary><p>Yes, it is completely free for students and teachers.</p></details>
   </div>
-  <p class="foot">© 2026 BroCompiler. All rights reserved. · Free online Python compiler for students · Built by Bronin · v1.4</p>
+  <p class="foot">© 2026 BroCompiler. All rights reserved. The BroCompiler name and logo © 2026 Bronin Cyriac. · Free online Python compiler for students · Built by Bronin Cyriac · v1.5</p>
 </section>
 
 <dialog id="fbdlg" aria-labelledby="fbh">
@@ -1335,6 +1349,20 @@ function renderFiles() {
   const list = $('flist'), names = [...files.keys()].sort((a, b) => a.localeCompare(b));
   $('tab-f').textContent = names.length ? 'Files (' + names.length + ')' : 'Files';
   $('fempty').hidden = names.length > 0;
+  const strip = $('fstrip'); strip.hidden = !names.length; strip.innerHTML = '';
+  if (names.length) {
+    const lab = document.createElement('span'); lab.textContent = 'Files:'; strip.append(lab);
+    for (const n of names) {
+      const f = files.get(n), chip = document.createElement('span'); chip.className = 'chip';
+      const a = fbtn(n, () => snippet(n) ? useFile(n) : saveFile(n, new Blob([f.data])));
+      a.title = snippet(n) ? 'Add code that reads ' + n : 'Download ' + n;
+      const b = f.src === 'prog' ? fbtn('⬇', () => saveFile(n, new Blob([f.data]))) : fbtn('×', () => delFile(n));
+      b.setAttribute('aria-label', (f.src === 'prog' ? 'Download ' : 'Remove ') + n);
+      b.title = f.src === 'prog' ? 'Download' : 'Remove';
+      chip.append(a, b); strip.append(chip);
+    }
+    const add = fbtn('+ Upload', () => $('fin').click()); add.className = 'addf'; strip.append(add);
+  }
   list.innerHTML = '';
   for (const n of names) {
     const f = files.get(n);
@@ -1356,7 +1384,7 @@ async function addUploads(list) {
     if (file.size > 100 * 1048576) toast(file.name + ' is large, so programs using it may be slow');
     try { putFile(safeName(file.name), new Uint8Array(await file.arrayBuffer()), 'up'); added++; } catch { toast('Could not read ' + file.name); }
   }
-  if (added) { tab('f'); toast('Added ' + added + (added > 1 ? ' files' : ' file')); }
+  if (added) toast('Added ' + added + (added > 1 ? ' files' : ' file') + '. Click a file above the code to use it.');
 }
 function addSample() {
   let s = 7;
@@ -1370,6 +1398,7 @@ function addSample() {
   putFile('students.csv', new TextEncoder().encode(rows.join('\n') + '\n'), 'up');
 }
 $('fup').addEventListener('click', () => $('fin').click());
+$('upf').addEventListener('click', () => $('fin').click());
 $('fin').addEventListener('change', e => { addUploads([...e.target.files]); e.target.value = ''; });
 $('fsample').addEventListener('click', () => { addSample(); toast('Added students.csv (80 rows of sample data)'); });
 let dragN = 0, dropov = null;
@@ -1390,10 +1419,10 @@ idbLoad();
 /* ---------- feedback (Google Form) ---------- */
 const FEED = {
   form: 'https://docs.google.com/forms/d/e/1FAIpQLSfIkl2FTlPeNFj8te-g_M4BnkOsHA7oKzp2PFrktF0vteG5KA/formResponse',
-  field: 'entry.167233208',
+  rating: 'entry.1329576582', message: 'entry.1766330183', next: 'entry.167233208', email: 'entry.1360492756', details: 'entry.912375033',
   on: false
 };
-FEED.on = !!(FEED.form && FEED.field);
+FEED.on = !!FEED.form;
 $('fbk').hidden = !FEED.on;
 const fbdlg = $('fbdlg');
 function openFeedback(withCode) {
@@ -1411,11 +1440,11 @@ $('fbf').addEventListener('submit', async e => {
   const rate = (document.querySelector('input[name=rate]:checked') || {}).value || '';
   const msg = $('fbm').value.trim();
   if (!rate && !msg) { $('fbs').textContent = 'Please pick a rating or write a message.'; return; }
-  let det = 'BroCompiler v1.4 | ' + navigator.userAgent + ' | screen ' + screen.width + 'x' + screen.height + ' | ' + (mode || 'worker') + ' | ' + effTheme();
+  let det = 'BroCompiler v1.5 (compiler) | ' + navigator.userAgent + ' | screen ' + screen.width + 'x' + screen.height + ' | ' + (mode || 'worker') + ' | ' + effTheme();
   if ($('fbc').checked) det += '\n\n--- code ---\n' + code.value.slice(0, 20000) + '\n\n--- output ---\n' + (out.querySelector('.empty') ? '' : out.innerText.slice(-6000));
   const body = new URLSearchParams();
-  body.set(FEED.field, 'Rating: ' + (rate ? rate + '/5' : '—') + '\nNext feature: ' + ($('fbn').value || '—') +
-    '\nEmail: ' + ($('fbe').value.trim() || '—') + '\nMessage: ' + (msg || '—') + '\n--- details ---\n' + det);
+  body.set(FEED.rating, rate); body.set(FEED.message, msg); body.set(FEED.next, $('fbn').value);
+  body.set(FEED.email, $('fbe').value.trim()); body.set(FEED.details, det);
   const sb = $('fbsend'); sb.disabled = true; $('fbs').textContent = 'Sending…';
   try {
     await fetch(FEED.form, {method: 'POST', mode: 'no-cors', body});
