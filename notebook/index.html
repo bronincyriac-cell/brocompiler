@@ -73,14 +73,14 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
 <style>
 .tb{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .tbi{max-width:1400px;margin:0 auto;padding:10px max(3vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#title{flex:1 1 180px;font:700 19px "DM Sans",Inter,sans-serif;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:10px;padding:8px 10px;min-height:44px}
+#title{flex:0 1 auto;max-width:100%;font:700 19px "DM Sans",Inter,sans-serif;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:10px;padding:8px 10px;min-height:44px}
 #title:hover,#title:focus{border-color:var(--line);background:var(--panel)}
 .tb button{min-height:40px;font-size:14px;padding:0 12px;border-radius:9px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
 .tb .runall{background:light-dark(#00463c,var(--lime));color:light-dark(var(--lime),#00332b);border:0;padding:0 16px}
 .tb .stop{border:2px solid var(--coral)}
 .tb .stop:disabled{opacity:.4;cursor:default}
 .tb .sep{width:1px;height:26px;background:var(--line)}
-@media(max-width:700px){.tb{position:static}.tbi{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;scrollbar-width:thin}.tbi>*{flex:none}#title{flex:0 0 200px;font-size:17px}.tb .sep{display:none}}
+@media(max-width:700px){.tb{position:static}.tbi{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;scrollbar-width:thin}.tbi>*{flex:none}#title{flex:none;font-size:17px}.tb .sep{display:none}}
 </style>
 <div class="tb">
   <div class="tbi">
@@ -787,6 +787,8 @@ import sys
 import traceback
 
 os.environ.setdefault('MPLBACKEND', 'Agg')
+import warnings
+warnings.filterwarnings('ignore', message=r'(?s).*Pyarrow will become a required dependency')
 from js import broResult, broStop, sendImg
 
 NS = {'__name__': '__main__'}
@@ -1574,7 +1576,16 @@ $('addtext').addEventListener('click', () => addCell('md', '', active || cells[c
 const KEY = 'bro-nb-v1';
 let saveT;
 function saveSoon() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify({title: $('title').value, cells: cells.map(c => ({type: c.type, src: c.src}))})); } catch {} }, 400); }
-$('title').addEventListener('input', saveSoon);
+const tctx = document.createElement('canvas').getContext('2d');
+function fitTitle() {
+  const el = $('title'), cs = getComputedStyle(el);
+  tctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+  const w = tctx.measureText(el.value || el.placeholder || 'Untitled notebook').width;
+  el.style.width = Math.max(140, Math.min(Math.ceil(w) + 26, 520)) + 'px';
+}
+$('title').addEventListener('input', () => { fitTitle(); saveSoon(); });
+window.addEventListener('resize', fitTitle);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
 const lines = s => { const a = s.split('\n'); return a.map((l, i) => i < a.length - 1 ? l + '\n' : l).filter((l, i, arr) => !(i === arr.length - 1 && l === '')); };
 function toIpynb() {
   const nbCells = cells.map(c => {
@@ -1602,6 +1613,7 @@ function loadCells(list, title) {
   cells = list.map(c => ({id: newId(), type: c.type, src: c.src || '', outputs: c.outputs || [], count: c.count || null}));
   if (!cells.length) cells.push({id: newId(), type: 'code', src: '', outputs: [], count: null});
   if (title) $('title').value = title;
+  fitTitle();
   active = null; renderAll(); setActive(cells[0]); saveSoon();
 }
 const joinSrc = s => Array.isArray(s) ? s.join('') : String(s || '');
