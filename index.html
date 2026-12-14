@@ -72,6 +72,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px sol
   <div class="acts">
     <button class="libb thm" id="theme" aria-label="Switch to dark mode" title="Switch light / dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
     <button class="libb" id="libs">Libraries</button>
+    <button class="libb" id="fbk" hidden>Feedback</button>
     <select id="ex" aria-label="Load an example program"><option value="">Examples…</option></select>
   </div>
 </header>
@@ -122,6 +123,37 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px sol
 .cin:focus{background:light-dark(#e3f1db,#1b3a33)}
 .fig{display:block;margin:10px 0 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;max-width:720px;white-space:normal}
 .fig img{display:block;width:100%;height:auto}
+#fp{flex:1;overflow:auto;padding:14px 16px;background:light-dark(#fbfcfb,#0f1917)}
+.fbar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.fbar2 .run{min-height:40px;padding:0 16px;font-size:14px}
+.fnote{font-size:13px;color:var(--mute);margin:0 0 12px}
+.fnote code{font-family:"JetBrains Mono",monospace;background:light-dark(#e3efe0,#1d3a33);padding:1px 5px;border-radius:5px}
+.frow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:8px}
+.finfo{display:flex;flex-direction:column;min-width:0}
+.finfo b{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finfo span{font-size:12.5px;color:var(--mute)}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.facts button{min-height:36px;font-size:13px;padding:0 12px;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--ink)}
+.fempty{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mute);font-size:14px}
+.dropov{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--bar) 82%,transparent);display:grid;place-items:center;color:#fff;font:700 24px "DM Sans",sans-serif;border:4px dashed var(--lime)}
+.repl{display:inline-block;margin-top:6px;background:transparent;border:1px solid var(--line);color:var(--mute);font-size:12.5px;min-height:32px;padding:0 10px;border-radius:8px;font-family:Inter,sans-serif;font-style:normal}
+.fb{display:grid;gap:14px}
+.fb label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.fb textarea,.fb input[type=email],.fb select{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.fb fieldset{border:0;padding:0;margin:0}
+.fb legend{font-size:14px;font-weight:600;margin-bottom:8px}
+.stars{display:flex;flex-wrap:wrap;gap:6px}
+.stars label{display:block}
+.stars input{position:absolute;opacity:0;pointer-events:none}
+.stars span{display:grid;place-items:center;min-width:44px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer}
+.stars input:checked+span{background:var(--bar);color:#fff;border-color:var(--bar)}
+.stars input:focus-visible+span{outline:3px solid #9fd36a;outline-offset:2px}
+.fb .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.fb .chk input{width:20px;height:20px;margin-top:1px;flex:none}
+.small{font-size:12.5px;color:var(--mute);margin:0}
+.fbrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fbrow .run{min-height:44px}
+#fbs{font-size:14px}
 .fbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line);font:500 13px Inter,sans-serif;color:var(--mute)}
 .fbar b{font-weight:600;color:var(--ink);margin-inline-end:auto}
 .fbar button,.tbar button{min-height:36px;font-size:13px;padding:0 12px;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--ink)}
@@ -141,7 +173,7 @@ dialog::backdrop{background:#0008}
 #ttl{font-size:13px;color:var(--mute)}
 .meta{font-size:13px;color:var(--mute);font-weight:500}
 @media(max-width:820px){.work{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:auto;min-height:0}.ed{height:60vh;min-height:320px;flex:none}#out{min-height:260px;max-height:70vh}#tp{min-height:300px}.right{grid-template-rows:auto auto}}
-@media(max-width:600px){.acts{margin-inline-start:0;width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr)}.acts select{max-width:none}.run{white-space:nowrap}.work{padding:12px 10px 20px;gap:12px}}
+@media(max-width:600px){.acts{margin-inline-start:0;width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr)}.acts select{max-width:none;grid-column:1/-1}.run{white-space:nowrap}.work{padding:12px 10px 20px;gap:12px}}
 </style>
 <main class="work">
   <section class="pane" aria-label="Code editor">
@@ -166,6 +198,7 @@ dialog::backdrop{background:#0008}
         <div class="tabs" role="tablist">
           <button class="tab" role="tab" id="tab-c" aria-selected="true">Console</button>
           <button class="tab" role="tab" id="tab-t" aria-selected="false">Turtle</button>
+          <button class="tab" role="tab" id="tab-f" aria-selected="false">Files</button>
         </div>
         <span class="meta" id="time"></span>
         <div class="r">
@@ -176,6 +209,12 @@ dialog::backdrop{background:#0008}
         </div>
       </div>
       <pre id="out" class="mono"><span class="empty">Press Run to see your program's output here.</span></pre>
+      <div id="fp" hidden>
+        <div class="fbar2"><button class="run" id="fup">Upload files</button><button class="ghost" id="fsample">Add sample data</button><input type="file" id="fin" multiple hidden></div>
+        <p class="fnote">Files stay on this device. Use them in code by name, for example <code>pd.read_csv("data.csv")</code>. Files your program saves appear here too, ready to download.</p>
+        <div class="fempty" id="fempty">No files yet. Upload a CSV, Excel, JSON, text or image file, or drop it anywhere on the page.</div>
+        <div id="flist"></div>
+      </div>
       <div id="tp" hidden><canvas id="tc" width="1280" height="960" aria-label="Turtle drawing"></canvas><div id="ttl">Turtle drawings from your program appear here.</div><div class="tbar" id="tbar" hidden><button id="tcopy">Copy image</button><button id="tsave">Download PNG</button></div></div>
     </section>
   </div>
@@ -203,7 +242,7 @@ dialog::backdrop{background:#0008}
   <ul class="feat">
     <li><b>Turtle graphics online</b><span>Animated turtle drawings on a canvas, with Copy image and Download PNG.</span></li>
     <li><b>Matplotlib plots</b><span>Charts appear right below your output, ready to copy or save.</span></li>
-    <li><b>Libraries built in</b><span>numpy, pandas, scipy, sympy, scikit-learn and more load when you import them.</span></li>
+    <li><b>Libraries and data files</b><span>numpy, pandas, scikit-learn and more load when you import them. Upload CSV or Excel files for data and machine learning practice.</span></li>
     <li><b>Type input in the console</b><span>Programs that use input() ask you in the console, like a real terminal.</span></li>
     <li><b>Works anywhere</b><span>Runs in Chrome, Edge, Firefox and Safari on laptops and phones. Light and dark mode.</span></li>
     <li><b>Private and free</b><span>Your code runs on your own device. No sign-up, no ads.</span></li>
@@ -220,11 +259,34 @@ dialog::backdrop{background:#0008}
     <details><summary>Does Python turtle work online in BroCompiler?</summary><p>Yes. Write <code>import turtle</code> as usual. Drawings play on the Turtle tab, and you can download them as PNG images. Keyboard and mouse events such as onkey and onclick are not supported yet.</p></details>
     <details><summary>Can I use matplotlib, numpy and pandas?</summary><p>Yes. Just import them. BroCompiler loads each library the first time you use it, so the first run may take a few extra seconds.</p></details>
     <details><summary>Do I need to install anything?</summary><p>No. BroCompiler runs entirely in your web browser. You only need an internet connection the first time it loads Python.</p></details>
+    <details><summary>Can I upload a CSV file for machine learning?</summary><p>Yes. Open the Files tab and upload CSV, Excel, JSON, text or image files, or drag them onto the page. Read them with <code>pd.read_csv("data.csv")</code>. Files your program saves, like predictions.csv, can be downloaded from the same tab. Your files stay on your device.</p></details>
     <details><summary>Is it a compiler or an interpreter?</summary><p>Python is run by an interpreter. BroCompiler is an online Python IDE with a built-in Python 3 interpreter that runs on your device, which is what most people mean by an online Python compiler.</p></details>
     <details><summary>Is BroCompiler free?</summary><p>Yes, it is completely free for students and teachers.</p></details>
   </div>
-  <p class="foot">BroCompiler · Free online Python compiler for students · Built by Bronin</p>
+  <p class="foot">© 2026 BroCompiler. All rights reserved. · Free online Python compiler for students · Built by Bronin · v1.4</p>
 </section>
+
+<dialog id="fbdlg" aria-labelledby="fbh">
+  <div class="dh"><span id="fbh">Send feedback</span><button id="fbx" type="button">Close</button></div>
+  <form class="db fb" id="fbf">
+    <p class="small" style="font-size:14px">Tell us what you think! Share your feedback, report a problem, or suggest a feature you'd like in BroCompiler.</p>
+    <fieldset><legend>How do you like BroCompiler?</legend>
+      <div class="stars">
+        <label><input type="radio" name="rate" value="1"><span>1 Poor</span></label>
+        <label><input type="radio" name="rate" value="2"><span>2</span></label>
+        <label><input type="radio" name="rate" value="3"><span>3 OK</span></label>
+        <label><input type="radio" name="rate" value="4"><span>4</span></label>
+        <label><input type="radio" name="rate" value="5"><span>5 Great</span></label>
+      </div>
+    </fieldset>
+    <label>Your message<textarea id="fbm" rows="4" placeholder="What worked, what didn't, what you'd like to see…"></textarea></label>
+    <label>What should we add next?<select id="fbn"><option value="">Choose (optional)</option><option>Notebooks (like Jupyter)</option><option>More examples and lessons</option><option>More languages (C, C++, Java)</option><option>Works offline / app version</option><option>Better data and ML tools</option><option>Something else</option></select></label>
+    <label>Email (optional, only if you'd like a reply)<input type="email" id="fbe" autocomplete="email"></label>
+    <label class="chk"><input type="checkbox" id="fbc"><span>Include my current code and last output (helps fix bugs)</span></label>
+    <p class="small">No names are collected. Your browser type and screen size are added to help fix problems.</p>
+    <div class="fbrow"><button type="submit" class="run" id="fbsend">Send feedback</button><span id="fbs" role="status"></span></div>
+  </form>
+</dialog>
 
 <dialog id="libdlg" aria-labelledby="libh">
   <div class="dh"><span id="libh">Libraries, ready to import</span><button id="libx">Close</button></div>
@@ -907,6 +969,24 @@ return async data => {
   const lines = stdin.length ? stdin.replace(/\n$/, '').split('\n') : [];
   let i = 0;
   py.setStdin({stdin: () => i < lines.length ? lines[i++] : undefined});
+  const HOME = '/home/pyodide';
+  const scan = () => {
+    const r = {};
+    try {
+      for (const n of py.FS.readdir(HOME)) {
+        if (n === '.' || n === '..' || n === 'bro' || n[0] === '.') continue;
+        const st = py.FS.stat(HOME + '/' + n);
+        if (py.FS.isFile(st.mode)) r[n] = (+st.mtime) + ':' + st.size;
+      }
+    } catch {}
+    return r;
+  };
+  if (data.files) {
+    const keep = new Set(data.files.map(f => f.name));
+    for (const n in scan()) if (!keep.has(n)) { try { py.FS.unlink(HOME + '/' + n); } catch {} }
+    for (const f of data.files) { try { py.FS.writeFile(HOME + '/' + f.name, f.data); } catch (e) { POST({t:'info', s:'Could not load file ' + f.name}); } }
+  }
+  const before = scan();
   const t0 = performance.now();
   let ok = true;
   const tur = /\bturtle\b/.test(code), mpl = /matplotlib|pyplot/.test(code);
@@ -949,6 +1029,11 @@ return async data => {
     if (m.includes('EOFError')) m += '\n(sys.stdin ran out of lines. Use input(), or add lines in Pre-fill input.)';
     POST({t:'err', s:'\n' + m});
   }
+  if (!need) {
+    const after = scan();
+    for (const n in after) if (before[n] !== after[n]) { try { POST({t:'file', name: n, data: py.FS.readFile(HOME + '/' + n)}); } catch {} }
+    for (const n in before) if (!(n in after)) POST({t:'filedel', name: n});
+  }
   POST({t:'done', ok, need, ms: performance.now() - t0});
 };
 }
@@ -966,6 +1051,7 @@ const EX = [
   ['Lists and loops', 'marks = [78, 92, 65, 88, 54]\nprint("Highest:", max(marks))\nprint("Lowest:", min(marks))\nprint("Average:", round(sum(marks) / len(marks), 2))\nprint("Passed:", [m for m in marks if m >= 60])\n', ''],
   ['NumPy arrays', 'import numpy as np\n\na = np.array([[1, 2], [3, 4]])\nb = np.array([[5, 6], [7, 8]])\nprint("A + B =\\n", a + b)\nprint("A x B =\\n", a @ b)\nprint("Inverse of A =\\n", np.linalg.inv(a))\nprint("Mean of A:", a.mean())\n', ''],
   ['Matplotlib plot', 'import numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.linspace(0, 2 * np.pi, 200)\nplt.plot(x, np.sin(x), label="sin x")\nplt.plot(x, np.cos(x), label="cos x")\nplt.title("Sine and cosine")\nplt.xlabel("x")\nplt.legend()\nplt.grid(True)\nplt.show()\n', ''],
+  ['ML: predict marks (CSV + scikit-learn)', "# Machine learning: predict final marks from study data.\n# Uses students.csv from the Files tab (added automatically for this example).\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import r2_score\n\ndf = pd.read_csv(\"students.csv\")\nprint(df.head())\n\nX = df[[\"hours_studied\", \"attendance\", \"previous_score\"]]\ny = df[\"final_marks\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=1)\n\nmodel = LinearRegression().fit(X_train, y_train)\npred = model.predict(X_test)\nprint(\"R2 score:\", round(r2_score(y_test, pred), 3))\n\nresult = X_test.copy()\nresult[\"actual\"] = y_test\nresult[\"predicted\"] = pred.round(1)\nresult.to_csv(\"predictions.csv\", index=False)\nprint(\"Saved predictions.csv\")\n\nplt.scatter(y_test, pred)\nplt.xlabel(\"Actual marks\")\nplt.ylabel(\"Predicted marks\")\nplt.title(\"Actual vs predicted\")\nplt.show()\n", '', 'sample'],
   ['Turtle: square', 'import turtle\n\nt = turtle.Turtle()\nt.shape("turtle")\nt.color("green")\nt.pensize(3)\n\nfor _ in range(4):\n    t.forward(150)\n    t.left(90)\n\nturtle.done()\n', ''],
   ['Turtle: filled star', 'import turtle\n\nt = turtle.Turtle()\nt.color("gold", "orange")\nt.pensize(2)\nt.penup()\nt.goto(-100, 30)\nt.pendown()\n\nt.begin_fill()\nfor _ in range(5):\n    t.forward(200)\n    t.right(144)\nt.end_fill()\n\nt.penup()\nt.goto(-40, -120)\nt.write("Bro!", font=("Arial", 24, "bold"))\nt.hideturtle()\nturtle.done()\n', ''],
   ['Turtle: colour spiral', 'import turtle\n\nscreen = turtle.Screen()\nscreen.bgcolor("black")\nt = turtle.Turtle()\nt.speed(10)\ncolors = ["red", "orange", "yellow", "green", "cyan", "violet"]\n\nfor i in range(120):\n    t.pencolor(colors[i % 6])\n    t.width(i // 40 + 1)\n    t.forward(i * 3)\n    t.left(59)\n\nturtle.done()\n', ''],
@@ -1149,6 +1235,7 @@ code.addEventListener('keydown', e => {
 $('ex').addEventListener('change', e => {
   const x = EX[e.target.value]; if (!x) return;
   setCode(x[1]); stdin.value = x[2];
+  if (x[3] === 'sample' && !files.has('students.csv')) { addSample(); toast('Added students.csv to your Files for this example'); }
   stdin.dispatchEvent(new Event('input'));
   e.target.value = '';
 });
@@ -1194,16 +1281,164 @@ $('libx').addEventListener('click', () => { try { dlg.close(); } catch { dlg.rem
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 $('clear').addEventListener('click', () => { out.innerHTML = ''; $('time').textContent = ''; tStop(); tReset(); tSeen = false; $('tbar').hidden = true; });
 
+/* ---------- files ---------- */
+const files = new Map();
+let filesVer = 0, sentVer = -1;
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('brocompiler', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('files');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function idbPut(name, rec) { try { const db = await idb(); db.transaction('files', 'readwrite').objectStore('files').put(rec, name); } catch {} }
+async function idbDel(name) { try { const db = await idb(); db.transaction('files', 'readwrite').objectStore('files').delete(name); } catch {} }
+async function idbLoad() {
+  try {
+    const db = await idb(), st = db.transaction('files').objectStore('files');
+    const kr = st.getAllKeys(), vr = st.getAll();
+    await new Promise((res, rej) => { vr.onsuccess = res; vr.onerror = rej; });
+    kr.result.forEach((k, i) => { const v = vr.result[i]; if (v && v.data) files.set(String(k), v); });
+    if (files.size) { filesVer++; renderFiles(); }
+  } catch {}
+}
+const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+function safeName(n) {
+  n = String(n).split(/[\\/]/).pop().replace(/[^\w.\- ()]/g, '_').trim();
+  if (!n || n === 'bro' || n[0] === '.') n = 'file_' + n.replace(/^\.+/, '');
+  return n;
+}
+function putFile(name, data, src, fromEngine) {
+  const rec = {data, size: data.length, src, t: Date.now()};
+  files.set(name, rec);
+  if (!fromEngine) filesVer++;
+  idbPut(name, rec); renderFiles();
+}
+function delFile(name) { files.delete(name); filesVer++; idbDel(name); renderFiles(); toast('Deleted ' + name); }
+function snippet(n) {
+  const e = (n.split('.').pop() || '').toLowerCase(), q = JSON.stringify(n), v = /^[a-z_]\w*$/i.test(n.split('.')[0]) ? n.split('.')[0].toLowerCase() : 'df';
+  if (e === 'csv') return 'import pandas as pd\n' + v + ' = pd.read_csv(' + q + ')\nprint(' + v + '.head())\n';
+  if (e === 'xlsx' || e === 'xls') return 'import pandas as pd\nimport openpyxl  # needed to read Excel files\n' + v + ' = pd.read_excel(' + q + ')\nprint(' + v + '.head())\n';
+  if (e === 'json') return 'import json\nwith open(' + q + ') as f:\n    data = json.load(f)\nprint(data)\n';
+  if (['txt', 'md', 'py', 'dat', 'tsv', 'log'].includes(e)) return 'with open(' + q + ') as f:\n    text = f.read()\nprint(text)\n';
+  if (['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'].includes(e)) return 'from PIL import Image\nimg = Image.open(' + q + ')\nprint(img.size, img.mode)\n';
+  return '';
+}
+function useFile(n) {
+  const s = snippet(n); if (!s) return;
+  if (cm) { const end = {line: cm.lastLine(), ch: cm.getLine(cm.lastLine()).length}; cm.replaceRange((cm.getValue().trim() ? '\n\n' : '') + s, end); cm.focus(); cm.setCursor({line: cm.lastLine(), ch: 0}); }
+  else { code.value = (code.value.trim() ? code.value.replace(/\s*$/, '\n\n') : '') + s; code.dispatchEvent(new Event('input')); code.focus(); }
+  toast('Added code to read ' + n);
+}
+function fbtn(label, fn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); return b; }
+function renderFiles() {
+  const list = $('flist'), names = [...files.keys()].sort((a, b) => a.localeCompare(b));
+  $('tab-f').textContent = names.length ? 'Files (' + names.length + ')' : 'Files';
+  $('fempty').hidden = names.length > 0;
+  list.innerHTML = '';
+  for (const n of names) {
+    const f = files.get(n);
+    const row = document.createElement('div'); row.className = 'frow';
+    const info = document.createElement('div'); info.className = 'finfo';
+    const nm = document.createElement('b'); nm.className = 'mono'; nm.textContent = n; nm.title = n;
+    const meta = document.createElement('span'); meta.textContent = fmtSize(f.size) + ' · ' + (f.src === 'prog' ? 'saved by your program' : 'uploaded');
+    info.append(nm, meta);
+    const acts = document.createElement('div'); acts.className = 'facts';
+    if (snippet(n)) acts.append(fbtn('Use in code', () => useFile(n)));
+    acts.append(fbtn('Download', () => saveFile(n, new Blob([f.data]))), fbtn('Delete', () => delFile(n)));
+    row.append(info, acts); list.append(row);
+  }
+}
+async function addUploads(list) {
+  let added = 0;
+  for (const file of list) {
+    if (file.size > 300 * 1048576) { toast(file.name + ' is too large (over 300 MB)'); continue; }
+    if (file.size > 100 * 1048576) toast(file.name + ' is large, so programs using it may be slow');
+    try { putFile(safeName(file.name), new Uint8Array(await file.arrayBuffer()), 'up'); added++; } catch { toast('Could not read ' + file.name); }
+  }
+  if (added) { tab('f'); toast('Added ' + added + (added > 1 ? ' files' : ' file')); }
+}
+function addSample() {
+  let s = 7;
+  const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const rows = ['student,hours_studied,attendance,previous_score,final_marks'];
+  for (let i = 1; i <= 80; i++) {
+    const h = +(1 + rnd() * 9).toFixed(1), a = Math.round(55 + rnd() * 45), p = Math.round(35 + rnd() * 60);
+    const m = Math.max(0, Math.min(100, Math.round(4.2 * h + 0.25 * a + 0.35 * p + (rnd() - 0.5) * 14)));
+    rows.push('S' + String(i).padStart(3, '0') + ',' + h + ',' + a + ',' + p + ',' + m);
+  }
+  putFile('students.csv', new TextEncoder().encode(rows.join('\n') + '\n'), 'up');
+}
+$('fup').addEventListener('click', () => $('fin').click());
+$('fin').addEventListener('change', e => { addUploads([...e.target.files]); e.target.value = ''; });
+$('fsample').addEventListener('click', () => { addSample(); toast('Added students.csv (80 rows of sample data)'); });
+let dragN = 0, dropov = null;
+const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+document.addEventListener('dragenter', e => {
+  if (!hasFiles(e)) return; e.preventDefault(); dragN++;
+  if (!dropov) { dropov = document.createElement('div'); dropov.className = 'dropov'; dropov.textContent = 'Drop files to add them to BroCompiler'; document.body.appendChild(dropov); }
+});
+document.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+document.addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dragN <= 0 && dropov) { dropov.remove(); dropov = null; dragN = 0; } });
+document.addEventListener('drop', e => {
+  if (!hasFiles(e)) return; e.preventDefault(); dragN = 0;
+  if (dropov) { dropov.remove(); dropov = null; }
+  addUploads([...e.dataTransfer.files]);
+});
+idbLoad();
+
+/* ---------- feedback (Google Form) ---------- */
+const FEED = {
+  form: 'https://docs.google.com/forms/d/e/1FAIpQLSfIkl2FTlPeNFj8te-g_M4BnkOsHA7oKzp2PFrktF0vteG5KA/formResponse',
+  field: 'entry.167233208',
+  on: false
+};
+FEED.on = !!(FEED.form && FEED.field);
+$('fbk').hidden = !FEED.on;
+const fbdlg = $('fbdlg');
+function openFeedback(withCode) {
+  $('fbs').textContent = '';
+  $('fbc').checked = !!withCode;
+  if (withCode && !$('fbm').value) $('fbm').value = 'Something went wrong when I ran my code: ';
+  try { fbdlg.showModal(); } catch { fbdlg.setAttribute('open', ''); }
+  setTimeout(() => $('fbm').focus(), 50);
+}
+$('fbk').addEventListener('click', () => openFeedback(false));
+$('fbx').addEventListener('click', () => { try { fbdlg.close(); } catch { fbdlg.removeAttribute('open'); } });
+fbdlg.addEventListener('click', e => { if (e.target === fbdlg) fbdlg.close(); });
+$('fbf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const rate = (document.querySelector('input[name=rate]:checked') || {}).value || '';
+  const msg = $('fbm').value.trim();
+  if (!rate && !msg) { $('fbs').textContent = 'Please pick a rating or write a message.'; return; }
+  let det = 'BroCompiler v1.4 | ' + navigator.userAgent + ' | screen ' + screen.width + 'x' + screen.height + ' | ' + (mode || 'worker') + ' | ' + effTheme();
+  if ($('fbc').checked) det += '\n\n--- code ---\n' + code.value.slice(0, 20000) + '\n\n--- output ---\n' + (out.querySelector('.empty') ? '' : out.innerText.slice(-6000));
+  const body = new URLSearchParams();
+  body.set(FEED.field, 'Rating: ' + (rate ? rate + '/5' : '—') + '\nNext feature: ' + ($('fbn').value || '—') +
+    '\nEmail: ' + ($('fbe').value.trim() || '—') + '\nMessage: ' + (msg || '—') + '\n--- details ---\n' + det);
+  const sb = $('fbsend'); sb.disabled = true; $('fbs').textContent = 'Sending…';
+  try {
+    await fetch(FEED.form, {method: 'POST', mode: 'no-cors', body});
+    $('fbs').textContent = 'Thank you! Your feedback was sent.';
+    $('fbf').reset();
+    setTimeout(() => { try { fbdlg.close(); } catch {} }, 1600);
+  } catch { $('fbs').textContent = 'Could not send. Check your internet and try again.'; }
+  setTimeout(() => { sb.disabled = false; }, 4000);
+});
+
 function tab(n) {
   $('tab-c').setAttribute('aria-selected', n === 'c');
   $('tab-t').setAttribute('aria-selected', n === 't');
-  out.hidden = n !== 'c'; $('tp').hidden = n !== 't';
+  $('tab-f').setAttribute('aria-selected', n === 'f');
+  out.hidden = n !== 'c'; $('tp').hidden = n !== 't'; $('fp').hidden = n !== 'f';
+  $('clear').hidden = n === 'f';
   $('skip').hidden = n !== 't' || !tq.length;
   $('copyout').hidden = n !== 'c';
   $('saveout').hidden = n !== 'c';
 }
 $('tab-c').addEventListener('click', () => tab('c'));
 $('tab-t').addEventListener('click', () => tab('t'));
+$('tab-f').addEventListener('click', () => tab('f'));
 
 /* ---------- turtle canvas ---------- */
 const tc = $('tc'), tx = tc.getContext('2d'), S = 2;
@@ -1343,6 +1578,12 @@ function onMsg(d) {
     else if (d.t === 'err') text('err', 'e', d.s);
     else if (d.t === 'mute') muted = true;
     else if (d.t === 'info') put('i', d.s + '\n');
+    else if (d.t === 'file') {
+      const isNew = !files.has(d.name);
+      putFile(d.name, d.data, isNew ? 'prog' : files.get(d.name).src, true);
+      if (sess) put('i', (isNew ? 'Saved ' : 'Updated ') + d.name + ' (open the Files tab to download it)\n');
+    }
+    else if (d.t === 'filedel') { files.delete(d.name); idbDel(d.name); renderFiles(); }
     else if (d.t === 'tur') {
       if (!sess) return;
       let ops; try { ops = JSON.parse(d.s); } catch { return; }
@@ -1375,6 +1616,12 @@ function onMsg(d) {
       $('time').textContent = (d.ok ? 'Finished' : 'Error') + ' in ' + (d.ms / 1000).toFixed(2) + ' s';
       say(d.ok ? 'ok' : 'bad', d.ok ? 'Ran successfully' : 'Finished with an error');
       if (!d.ok && tSeen) tab('c');
+      if (!d.ok && FEED.on) {
+        const b = document.createElement('button'); b.className = 'repl'; b.type = 'button';
+        b.textContent = 'Think this is a BroCompiler bug, not your code? Report it';
+        b.addEventListener('click', () => openFeedback(true));
+        out.appendChild(document.createTextNode('\n')); out.appendChild(b);
+      }
     }
   
 }
@@ -1398,6 +1645,7 @@ function loadScript(src) {
 }
 async function bootMain() {
   if (mode === 'main') return;
+  sentVer = -1;
   mode = 'main'; stopB.disabled = true; stopB.title = 'Stop is not available in compatibility mode';
   logStep('Switching to compatibility mode (loading Python on the page)…');
   try { if (!window.loadPyodide) await loadScript(BASE + 'pyodide.js'); logStep('pyodide.js loaded on the page.'); }
@@ -1405,6 +1653,7 @@ async function bootMain() {
   mainRun = ENGINE(window, d => onMsg(d), TSRC, BASE, BSRC);
 }
 function boot() {
+  sentVer = -1;
   ready = false; runB.disabled = true; say('', 'Loading Python…'); startTick();
   if (mode === 'main') return;
   try {
@@ -1435,6 +1684,7 @@ function attempt() {
   seen = {out:0, err:0, img:0, tur:0}; muted = false; waiting = false;
   say('busy', 'Running…');
   const job = {code: sess.code, stdin: sess.stdin, inputs: sess.inputs, seed: sess.seed};
+  if (sentVer !== filesVer) { job.files = [...files].map(([name, f]) => ({name, data: f.data})); sentVer = filesVer; }
   if (mode === 'main') { stopB.disabled = true; setTimeout(() => mainRun(job), 40); }
   else { stopB.disabled = false; worker.postMessage(job); }
 }

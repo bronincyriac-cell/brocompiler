@@ -1,0 +1,11 @@
+Copyright (c) 2026 Bronin. All rights reserved.
+
+BroCompiler, its name, logo and source code are the property of the author.
+
+You may use the BroCompiler website freely to write and run your own code.
+You may not copy, modify, redistribute, host or sell this source code, the
+BroCompiler name or the logo, in whole or in part, without written permission
+from the author.
+
+Third-party components loaded by BroCompiler (Pyodide, CodeMirror, Google
+Fonts and Python libraries) remain under their own licenses.
