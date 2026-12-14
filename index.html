@@ -8,20 +8,20 @@
 <title>BroCompiler – Free Online Python Compiler with Turtle &amp; Matplotlib</title>
 <meta name="description" content="BroCompiler is a free online Python compiler and IDE for students. Run Python in your browser with nothing to install: turtle graphics, matplotlib plots, numpy, pandas and typed input in the console.">
 <meta name="keywords" content="python online compiler, online python ide, python turtle online, matplotlib online compiler, run python in browser, python compiler for students">
-<link rel="canonical" href="https://bronincyriac-cell.github.io/brocompiler/">
+<link rel="canonical" href="https://www.brocompiler.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BroCompiler">
 <meta property="og:title" content="BroCompiler – Free Online Python Compiler">
 <meta property="og:description" content="Write and run Python in your browser. Turtle graphics, matplotlib, numpy and pandas built in. Nothing to install.">
-<meta property="og:url" content="https://bronincyriac-cell.github.io/brocompiler/">
-<meta property="og:image" content="https://bronincyriac-cell.github.io/brocompiler/social.png">
+<meta property="og:url" content="https://www.brocompiler.com/">
+<meta property="og:image" content="https://www.brocompiler.com/social.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BroCompiler – Free Online Python Compiler">
 <meta name="twitter:description" content="Run Python with turtle, matplotlib, numpy and pandas in your browser. Nothing to install.">
-<meta name="twitter:image" content="https://bronincyriac-cell.github.io/brocompiler/social.png">
+<meta name="twitter:image" content="https://www.brocompiler.com/social.png">
 <link rel="apple-touch-icon" href="icon-512.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BroCompiler","url":"https://bronincyriac-cell.github.io/brocompiler/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (runs in the browser)","description":"Free online Python compiler and IDE for students with turtle graphics, matplotlib, numpy, pandas and console input.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BroCompiler","url":"https://www.brocompiler.com/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (runs in the browser)","description":"Free online Python compiler and IDE for students with turtle graphics, matplotlib, numpy, pandas and console input.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='118' fill='%2300463C'/><path d='M150 128 L372 256 L150 384 L222 256 Z' fill='%23E6F5C8' stroke='%23E6F5C8' stroke-width='30' stroke-linejoin='round'/><rect x='300' y='352' width='96' height='32' rx='16' fill='%23FF6F59'/></svg>">
 <meta name="claude:search" content="BroCompiler, a clean online Python compiler for students that runs code in the browser with nothing to install. Write code, give input, press Run and see console output, errors, matplotlib plots and animated turtle drawings, then copy or download images and output. Like an online IDE or code playground with numpy, pandas and more built in.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -953,7 +953,7 @@ const ready = (async () => {
   py.FS.mkdirTree('/home/pyodide/bro');
   py.FS.writeFile('/home/pyodide/bro/turtle.py', TURTLE);
   py.FS.writeFile('/home/pyodide/bro/_bro.py', BRO);
-  py.runPython("import sys, importlib\nsys.path.insert(0, '/home/pyodide/bro')\nsys.modules.pop('turtle', None)\nimportlib.invalidate_caches()");
+  py.runPython("import sys, importlib, warnings\nsys.path.insert(0, '/home/pyodide/bro')\nsys.modules.pop('turtle', None)\nimportlib.invalidate_caches()\nwarnings.filterwarnings('ignore', message=r'(?s).*Pyarrow will become a required dependency')");
   POST({t:'ready', v:py.runPython('import sys\nsys.version.split()[0]')});
 })();
 ready.catch(e => POST({t:'fail', s:String(e && e.message || e)}));
