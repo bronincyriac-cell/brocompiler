@@ -282,7 +282,7 @@ dialog::backdrop{background:#0008}
     <details><summary>Is Bro Compiler the same as BroCompiler?</summary><p>Yes. Bro Compiler and BroCompiler are the same free online Python compiler, found at brocompiler.com.</p></details>
     <details><summary>Is BroCompiler free?</summary><p>Yes, it is completely free for students and teachers.</p></details>
   </div>
-  <p class="foot">© 2026 BroCompiler. All rights reserved. The BroCompiler name and logo © 2026 Bronin Cyriac. · Free online Python compiler for students · Built by Bronin Cyriac · v1.5</p>
+  <p class="foot">© 2026 BroCompiler. All rights reserved. The BroCompiler name and logo © 2026 Bronin Cyriac. · Free online Python compiler for students · Built by Bronin Cyriac · v1.5.4</p>
 </section>
 
 <dialog id="fbdlg" aria-labelledby="fbh">
@@ -1010,7 +1010,7 @@ return async data => {
   let ok = true;
   const tur = /\bturtle\b/.test(code), mpl = /matplotlib|pyplot/.test(code);
   try {
-    await py.loadPackagesFromImports(code, {messageCallback: m => POST({t:'info', s:m}), errorCallback: m => POST({t:'info', s:m})});
+    await py.loadPackagesFromImports(code, {messageCallback: m => { m = String(m); if (/^Loading /.test(m)) POST({t:'info', s:'Loading ' + m.slice(8).replace(/\s*from .*$/, '') + ' (first time only)...'}); }, errorCallback: m => POST({t:'info', s:m})});
     py.globals.set('_src', code);
     const missing = py.runPython("from pyodide.code import find_imports as _fi\nimport importlib.util as _iu\n_m=[]\ntry:\n    _m=[x for x in _fi(_src) if _iu.find_spec(x) is None]\nexcept Exception:\n    pass\n_m").toJs();
     if (missing.length) {
@@ -1445,7 +1445,7 @@ $('fbf').addEventListener('submit', async e => {
   const rate = (document.querySelector('input[name=rate]:checked') || {}).value || '';
   const msg = $('fbm').value.trim();
   if (!rate && !msg) { $('fbs').textContent = 'Please pick a rating or write a message.'; return; }
-  let det = 'BroCompiler v1.5 (compiler) | ' + navigator.userAgent + ' | screen ' + screen.width + 'x' + screen.height + ' | ' + (mode || 'worker') + ' | ' + effTheme();
+  let det = 'BroCompiler v1.5.4 (compiler) | ' + navigator.userAgent + ' | screen ' + screen.width + 'x' + screen.height + ' | ' + (mode || 'worker') + ' | ' + effTheme();
   if ($('fbc').checked) det += '\n\n--- code ---\n' + code.value.slice(0, 20000) + '\n\n--- output ---\n' + (out.querySelector('.empty') ? '' : out.innerText.slice(-6000));
   const body = new URLSearchParams();
   body.set(FEED.rating, rate); body.set(FEED.message, msg); body.set(FEED.next, $('fbn').value);
@@ -1652,7 +1652,7 @@ function onMsg(d) {
       if (!d.ok && tSeen) tab('c');
       if (!d.ok && FEED.on) {
         const b = document.createElement('button'); b.className = 'repl'; b.type = 'button';
-        b.textContent = 'Think this is a BroCompiler bug, not your code? Report it';
+        b.textContent = 'Tip: the last line of the error usually says what to fix. Still think it is a BroCompiler bug? Report it';
         b.addEventListener('click', () => openFeedback(true));
         out.appendChild(document.createTextNode('\n')); out.appendChild(b);
       }
