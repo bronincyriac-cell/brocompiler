@@ -1004,7 +1004,7 @@ function NBENGINE(G, POST, TURTLE, BASE, BRONB) {
     const before = scan(), t0 = performance.now(), tur = /\bturtle\b/.test(code);
     let status = 'ok';
     try {
-      await py.loadPackagesFromImports(code, {messageCallback: m => POST({t:'info', s:m}), errorCallback: m => POST({t:'info', s:m})});
+      await py.loadPackagesFromImports(code, {messageCallback: m => { m = String(m); if (/^Loading /.test(m)) POST({t:'info', s:'Loading ' + m.slice(8).replace(/\s*from .*$/, '') + ' (first time only)...'}); }, errorCallback: m => POST({t:'info', s:m})});
       py.globals.set('_src', code);
       const missing = py.runPython("from pyodide.code import find_imports as _fi\nimport importlib.util as _iu\n_m=[]\ntry:\n    _m=[x for x in _fi(_src) if _iu.find_spec(x) is None]\nexcept Exception:\n    pass\n_m").toJs();
       if (missing.length) {
@@ -1690,7 +1690,7 @@ $('fbf').addEventListener('submit', async e => {
   e.preventDefault();
   const rate = (document.querySelector('input[name=rate]:checked') || {}).value || '', msg = $('fbm').value.trim();
   if (!rate && !msg) { $('fbs').textContent = 'Please pick a rating or write a message.'; return; }
-  let det = 'BroCompiler v1.5 (notebook) | ' + navigator.userAgent + ' | screen ' + screen.width + 'x' + screen.height + ' | ' + (mode || 'worker') + ' | ' + effTheme();
+  let det = 'BroCompiler v1.5.4 (notebook) | ' + navigator.userAgent + ' | screen ' + screen.width + 'x' + screen.height + ' | ' + (mode || 'worker') + ' | ' + effTheme();
   if ($('fbc').checked) det += '\n\n--- notebook ---\n' + cells.map(c => (c.type === 'md' ? '[text]\n' : '[code]\n') + c.src).join('\n\n').slice(0, 20000);
   const body = new URLSearchParams();
   body.set(FEED.rating, rate); body.set(FEED.message, msg); body.set(FEED.next, $('fbn').value); body.set(FEED.email, $('fbe').value.trim()); body.set(FEED.details, det);
