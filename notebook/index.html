@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#00463c">
 <script>try{var t=localStorage.getItem("bro-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>BroNotebooks – Free Online Python Notebook (Jupyter-style) | BroCompiler</title>
-<meta name="description" content="BroNotebooks is a free online Python notebook like Jupyter, made for students. Run code cells one by one, write notes, see tables, matplotlib plots and turtle drawings, upload CSV files and open or save .ipynb notebooks. Nothing to install. Part of BroCompiler (Bro Compiler).">
-<meta name="keywords" content="bro compiler notebook, bronotebooks, online jupyter notebook, python notebook online, free jupyter notebook for students">
+<meta name="description" content="BroNotebooks (Bro Notebook) is a free online Python notebook like Jupyter, made for students. Run code cells one by one, write notes, see tables, matplotlib plots and turtle drawings, upload CSV files and open or save .ipynb notebooks. Nothing to install. Part of BroCompiler (Bro Compiler).">
+<meta name="keywords" content="bro notebook, bro notebooks, bronotebook, bronotebooks, bro compiler notebook, online jupyter notebook, python notebook online, free jupyter notebook for students">
 <link rel="canonical" href="https://www.brocompiler.com/notebook/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BroCompiler">
@@ -40,6 +40,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="../icon-512.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BroNotebooks","alternateName":["Bro Notebook","Bro Notebooks","BroNotebook"],"url":"https://www.brocompiler.com/notebook/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (runs in the browser)","description":"Free online Jupyter-style Python notebook for students.","isPartOf":{"@type":"WebSite","name":"BroCompiler","url":"https://www.brocompiler.com/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
 </head>
 <body>
 
@@ -91,6 +92,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
 .more .menu button{text-align:left;width:100%;border:0;background:transparent}
 .more .menu button:hover{background:light-dark(#eef4ec,#1a2b26)}
 @media(max-width:700px){.more .menu{position:fixed;right:10px;left:10px;top:auto;bottom:10px;min-width:0}.tb{position:static}.tbi{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;scrollbar-width:thin}.tbi>*{flex:none}#title{flex:none;font-size:17px}.tb .sep{display:none}}
+#title{text-overflow:ellipsis}
 </style>
 <div class="tb">
   <div class="tbi">
@@ -103,11 +105,11 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
     <button id="restart" title="Clear all variables and start Python fresh">Restart</button>
     <button id="clearout">Clear</button>
     <span class="sep" aria-hidden="true"></span>
+    <button id="newnb" title="Start a new, empty notebook">New</button>
     <button id="opennb" title="Open a Jupyter / Colab notebook (.ipynb) from your device">Upload notebook</button>
     <button id="savenb" title="Download this notebook as .ipynb (works in Jupyter and Google Colab)">Download notebook</button>
     <details class="more"><summary>More</summary>
       <div class="menu">
-        <button id="newnb">New notebook</button>
         <button id="exportpy">Download as Python (.py)</button>
       </div>
     </details>
@@ -245,14 +247,14 @@ dialog::backdrop{background:#0008}
 </style>
 <section class="about" aria-labelledby="abh">
   <h2 id="abh">BroNotebooks: a free online Python notebook</h2>
-  <p>Like Jupyter, but nothing to install. Write code in cells and run them one at a time. Variables carry over from cell to cell, so you can explore data step by step and keep notes beside your code.</p>
+  <p>BroNotebooks, also called Bro Notebook, is like Jupyter, but with nothing to install. Write code in cells and run them one at a time. Variables carry over from cell to cell, so you can explore data step by step and keep notes beside your code.</p>
   <ul>
     <li>Run a cell with Shift + Enter. The last line's value is shown automatically, and pandas tables appear as tables.</li>
     <li>matplotlib plots and turtle drawings appear under each cell, ready to copy or download.</li>
     <li>Upload CSV and Excel files from Files. They are shared with the Editor.</li>
     <li>Open and save .ipynb files that also work in Jupyter and Google Colab.</li>
   </ul>
-  <p class="foot">© 2026 BroCompiler. All rights reserved. The BroCompiler name and logo © 2026 Bronin Cyriac. · Built by Bronin Cyriac · v1.5</p>
+  <p class="foot">© 2026 BroCompiler. All rights reserved. The BroCompiler name and logo © 2026 Bronin Cyriac. · Built by Bronin Cyriac · v1.6</p>
 </section>
 
 <script type="text/plain" id="tpy">"""Bro Python Compiler turtle: a browser version of Python's turtle module.
@@ -1597,7 +1599,8 @@ function fitTitle() {
   const el = $('title'), cs = getComputedStyle(el);
   tctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
   const w = tctx.measureText(el.value || el.placeholder || 'Untitled notebook').width;
-  el.style.width = Math.max(140, Math.min(Math.ceil(w) + 26, 520)) + 'px';
+  const cap = innerWidth < 760 ? 520 : innerWidth < 1400 ? 190 : 520;
+  el.style.width = Math.max(140, Math.min(Math.ceil(w) + 26, cap)) + 'px'; el.title = el.value;
 }
 $('title').addEventListener('input', () => { fitTitle(); saveSoon(); });
 window.addEventListener('resize', fitTitle);
@@ -1690,7 +1693,7 @@ $('fbf').addEventListener('submit', async e => {
   e.preventDefault();
   const rate = (document.querySelector('input[name=rate]:checked') || {}).value || '', msg = $('fbm').value.trim();
   if (!rate && !msg) { $('fbs').textContent = 'Please pick a rating or write a message.'; return; }
-  let det = 'BroCompiler v1.5.4 (notebook) | ' + navigator.userAgent + ' | screen ' + screen.width + 'x' + screen.height + ' | ' + (mode || 'worker') + ' | ' + effTheme();
+  let det = 'BroCompiler v1.6 (notebook) | ' + navigator.userAgent + ' | screen ' + screen.width + 'x' + screen.height + ' | ' + (mode || 'worker') + ' | ' + effTheme();
   if ($('fbc').checked) det += '\n\n--- notebook ---\n' + cells.map(c => (c.type === 'md' ? '[text]\n' : '[code]\n') + c.src).join('\n\n').slice(0, 20000);
   const body = new URLSearchParams();
   body.set(FEED.rating, rate); body.set(FEED.message, msg); body.set(FEED.next, $('fbn').value); body.set(FEED.email, $('fbe').value.trim()); body.set(FEED.details, det);
