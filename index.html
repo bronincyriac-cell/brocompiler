@@ -93,6 +93,16 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px sol
 .ph .r{margin-inline-start:auto;display:flex;gap:6px}
 .ph .l{display:flex;gap:6px;flex-wrap:wrap}
 .ph .l .ghost{padding:0 12px}
+.ptabs{display:flex;align-items:flex-end;gap:3px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;flex:none}
+.ptab{display:flex;align-items:center;flex:none;max-width:230px;border:1px solid transparent;border-bottom:0;border-radius:9px 9px 0 0;color:var(--mute)}
+.ptab:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}
+.ptab.on{background:var(--panel);border-color:var(--line);color:var(--ink);margin-bottom:-1px;padding-bottom:1px;box-shadow:inset 0 2px 0 var(--coral)}
+.ptab .tn{background:none;border:0;color:inherit;font:600 13.5px 'JetBrains Mono',ui-monospace,monospace;padding:0 4px 0 12px;min-height:34px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.ptab .tx{background:none;border:0;color:var(--mute);font-size:17px;line-height:1;width:26px;height:26px;border-radius:6px;cursor:pointer;margin-right:4px;padding:0}
+.ptab .tx:hover{background:color-mix(in srgb,var(--coral) 18%,transparent);color:var(--ink)}
+.ptab input{font:600 13.5px 'JetBrains Mono',ui-monospace,monospace;width:150px;margin:3px 4px 3px 8px;padding:3px 6px;border:1px solid var(--coral);border-radius:6px;background:var(--panel);color:var(--ink)}
+.tadd{flex:none;background:none;border:1px dashed var(--line);color:var(--mute);font-size:18px;width:34px;height:30px;border-radius:8px;cursor:pointer;margin:0 0 3px 4px;padding:0}
+.tadd:hover{color:var(--ink);border-color:var(--mute)}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:0 14px;font-size:14px}
 .ed{flex:1;display:flex;overflow:hidden;min-height:0;position:relative}
 .gut{background:var(--gut);color:var(--mute);text-align:right;padding:14px 10px 14px 8px;font-size:14px;line-height:1.6;user-select:none;overflow:hidden;white-space:pre;min-width:46px}
@@ -194,8 +204,9 @@ dialog::backdrop{background:#0008}
 </style>
 <main class="work">
   <section class="pane" aria-label="Code editor">
-    <div class="ph"><span>main.py</span>
-      <div class="l"><button class="ghost" id="copy" title="Copy all code" aria-label="Copy code">Copy</button><button class="ghost" id="savepy">Download .py</button><button class="ghost" id="reset">New</button><button class="ghost" id="upf" title="Upload CSV, Excel, text or image files" aria-label="Upload file">Upload</button></div>
+    <div class="ptabs" id="tabs" role="tablist" aria-label="Program tabs"></div>
+    <div class="ph">
+      <div class="l"><button class="ghost" id="copy" title="Copy all code" aria-label="Copy code">Copy</button><button class="ghost" id="savepy">Download .py</button><button class="ghost" id="reset" title="Open a new program tab">New</button><button class="ghost" id="upf" title="Open .py files in new tabs, or upload CSV, Excel, text and image files" aria-label="Upload file">Upload</button></div>
       <div class="r"><button class="stop" id="stop" disabled>Stop</button><button class="run" id="run" disabled title="Run (Ctrl + Enter)">▶ Run</button></div>
     </div>
     <div class="fstrip" id="fstrip" hidden></div>
@@ -203,7 +214,7 @@ dialog::backdrop{background:#0008}
       <div class="gut mono" id="gut" aria-hidden="true">1</div>
       <textarea id="code" class="mono" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code"></textarea>
     </div>
-    <div class="hint">Ctrl + Enter to run · Tab indents · Ctrl + / comments a line · Libraries load by themselves when you import them</div>
+    <div class="hint">Ctrl + Enter to run · Click a tab name to rename it · Tab indents · Ctrl + / comments a line · Libraries load by themselves when you import them</div>
   </section>
 
   <div class="right">
@@ -264,6 +275,7 @@ dialog::backdrop{background:#0008}
     <li><b>Type input in the console</b><span>Programs that use input() ask you in the console, like a real terminal.</span></li>
     <li><b>Works anywhere</b><span>Runs in Chrome, Edge, Firefox and Safari on laptops and phones. Light and dark mode.</span></li>
     <li><b>Private and free</b><span>Your code runs on your own device. No sign-up, no ads.</span></li>
+    <li><b><a href="notebook/">BroNotebooks</a></b><span>Also called Bro Notebook: a free online Python notebook, like Jupyter. Run code cell by cell, keep notes, and open or save .ipynb files.</span></li>
   </ul>
   <h3>How to run Python online</h3>
   <ol class="steps">
@@ -279,10 +291,11 @@ dialog::backdrop{background:#0008}
     <details><summary>Do I need to install anything?</summary><p>No. BroCompiler runs entirely in your web browser. You only need an internet connection the first time it loads Python.</p></details>
     <details><summary>Can I upload a CSV file for machine learning?</summary><p>Yes. Open the Files tab and upload CSV, Excel, JSON, text or image files, or drag them onto the page. Read them with <code>pd.read_csv("data.csv")</code>. Files your program saves, like predictions.csv, can be downloaded from the same tab. Your files stay on your device.</p></details>
     <details><summary>Is it a compiler or an interpreter?</summary><p>Python is run by an interpreter. BroCompiler is an online Python IDE with a built-in Python 3 interpreter that runs on your device, which is what most people mean by an online Python compiler.</p></details>
+    <details><summary>Is there an online Jupyter notebook?</summary><p>Yes. <a href="notebook/">BroNotebooks</a> is a free Jupyter-style Python notebook in your browser, with pandas tables, matplotlib plots and .ipynb import and export.</p></details>
     <details><summary>Is Bro Compiler the same as BroCompiler?</summary><p>Yes. Bro Compiler and BroCompiler are the same free online Python compiler, found at brocompiler.com.</p></details>
     <details><summary>Is BroCompiler free?</summary><p>Yes, it is completely free for students and teachers.</p></details>
   </div>
-  <p class="foot">© 2026 BroCompiler. All rights reserved. The BroCompiler name and logo © 2026 Bronin Cyriac. · Free online Python compiler for students · Built by Bronin Cyriac · v1.5.4</p>
+  <p class="foot">© 2026 BroCompiler. All rights reserved. The BroCompiler name and logo © 2026 Bronin Cyriac. · Free online Python compiler for students · Built by Bronin Cyriac · v1.6</p>
 </section>
 
 <dialog id="fbdlg" aria-labelledby="fbh">
@@ -1116,8 +1129,19 @@ async function copyImage(blobPromise) {
 const b64Blob = b64 => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], {type: 'image/png'}); };
 
 const store = (k, v) => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
-code.value = store('pyc-code') ?? EX[0][1];
-stdin.value = store('bro-in') ?? '';
+/* ---------- program tabs ---------- */
+const TKEY = 'bro-tabs';
+let tabs = null, act = 1;
+try { const d = JSON.parse(store(TKEY) || 'null'); if (d && Array.isArray(d.t) && d.t.length) { tabs = d.t; act = d.a; } } catch {}
+if (!tabs) tabs = [{id: 1, name: 'main.py', code: store('pyc-code') ?? EX[0][1], inp: store('bro-in') ?? ''}];
+if (!tabs.some(t => t.id === act)) act = tabs[0].id;
+const curTab = () => tabs.find(t => t.id === act);
+let tSaveT = 0;
+const flushTabs = () => { clearTimeout(tSaveT); store(TKEY, JSON.stringify({a: act, t: tabs})); };
+const saveTabs = () => { clearTimeout(tSaveT); tSaveT = setTimeout(flushTabs, 300); };
+addEventListener('pagehide', flushTabs);
+code.value = curTab().code;
+stdin.value = curTab().inp;
 
 function lines() {
   const n = code.value.split('\n').length;
@@ -1127,7 +1151,7 @@ function lines() {
 }
 lines();
 code.addEventListener('scroll', () => gut.scrollTop = code.scrollTop);
-code.addEventListener('input', () => { lines(); store('pyc-code', code.value); });
+code.addEventListener('input', () => { lines(); const t = curTab(); if (t && t.code !== code.value) { t.code = code.value; saveTabs(); } });
 let cm = null;
 function setCode(v) { if (cm) cm.setValue(v); else { code.value = v; code.dispatchEvent(new Event('input')); } }
 function broPython(CM) {
@@ -1219,7 +1243,7 @@ if (window.CodeMirror) {
     cm.on('cursorActivity', hl); hl();
   } catch (e) { cm = null; gut.hidden = false; }
 }
-stdin.addEventListener('input', () => store('bro-in', stdin.value));
+stdin.addEventListener('input', () => { const t = curTab(); if (t) { t.inp = stdin.value; saveTabs(); } });
 
 function insert(t) {
   code.setRangeText(t, code.selectionStart, code.selectionEnd, 'end');
@@ -1253,12 +1277,14 @@ code.addEventListener('keydown', e => {
 
 $('ex').addEventListener('change', e => {
   const x = EX[e.target.value]; if (!x) return;
-  setCode(x[1]); stdin.value = x[2];
+  const cur = code.value.trim();
+  if (cur && !EX.some(y => y[1].trim() === cur)) newTab(slugName(x[0]), x[1], x[2]);
+  else { setCode(x[1]); stdin.value = x[2]; }
   if (x[3] === 'sample' && !files.has('students.csv')) { addSample(); toast('Added students.csv to your Files for this example'); }
   stdin.dispatchEvent(new Event('input'));
   e.target.value = '';
 });
-$('reset').addEventListener('click', () => { setCode(''); stdin.value = ''; stdin.dispatchEvent(new Event('input')); (cm || code).focus(); });
+$('reset').addEventListener('click', () => newTab());
 
 async function copy(text, btn) {
   const old = btn.textContent; let ok = false;
@@ -1276,7 +1302,7 @@ $('saveout').addEventListener('click', () => {
   if (!t.trim()) { toast('Nothing to save yet. Run your program first.'); return; }
   saveFile('brocompiler-output-' + stamp() + '.txt', new Blob([t], {type: 'text/plain'}));
 });
-$('savepy').addEventListener('click', () => saveFile('main.py', new Blob([code.value], {type: 'text/x-python'})));
+$('savepy').addEventListener('click', () => saveFile(curTab().name, new Blob([code.value], {type: 'text/x-python'})));
 if (window.claude) $('savepy').hidden = true;
 const themeB = $('theme'), mq = matchMedia('(prefers-color-scheme: dark)');
 function effTheme() { const t = document.documentElement.dataset.theme; return t === 'dark' || t === 'light' ? t : (mq.matches ? 'dark' : 'light'); }
@@ -1384,12 +1410,18 @@ function renderFiles() {
 }
 async function addUploads(list) {
   let added = 0;
+  let opened = 0;
   for (const file of list) {
+    if (/\.py$/i.test(file.name) && file.size < 2 * 1048576) {
+      try { openPyTab(file.name, await file.text()); opened++; } catch { toast('Could not open ' + file.name); }
+      continue;
+    }
     if (file.size > 300 * 1048576) { toast(file.name + ' is too large (over 300 MB)'); continue; }
     if (file.size > 100 * 1048576) toast(file.name + ' is large, so programs using it may be slow');
     try { putFile(safeName(file.name), new Uint8Array(await file.arrayBuffer()), 'up'); added++; } catch { toast('Could not read ' + file.name); }
   }
   if (added) toast('Added ' + added + (added > 1 ? ' files' : ' file') + '. Click a file above the code to use it.');
+  else if (opened) toast(opened > 1 ? 'Opened ' + opened + ' Python files in new tabs' : 'Opened ' + curTab().name + ' in the editor');
 }
 function addSample() {
   let s = 7;
@@ -1421,6 +1453,86 @@ document.addEventListener('drop', e => {
 });
 idbLoad();
 
+function cleanPy(n) {
+  n = String(n || '').trim().replace(/\s+/g, '_').replace(/[^\w.\-]/g, '').replace(/^\.+/, '');
+  if (!n) return '';
+  if (!/\.py$/i.test(n)) n = n.replace(/\.+$/, '') + '.py';
+  return n.slice(0, 60);
+}
+function uniqueName(n, skip) {
+  n = cleanPy(n) || 'program.py';
+  const taken = new Set(tabs.filter(t => t.id !== skip).map(t => t.name.toLowerCase()));
+  if (!taken.has(n.toLowerCase())) return n;
+  const base = n.replace(/\.py$/i, '');
+  for (let i = 2; ; i++) if (!taken.has((base + i + '.py').toLowerCase())) return base + i + '.py';
+}
+const slugName = t => cleanPy(String(t).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40)) || 'example.py';
+function loadTab() {
+  const t = curTab();
+  setCode(t.code); stdin.value = t.inp;
+  if (cm) cm.clearHistory();
+  renderTabs(); saveTabs();
+}
+function switchTab(id) {
+  if (id === act) return;
+  act = id; loadTab(); (cm || code).focus();
+}
+function newTab(name, text, inp) {
+  if (tabs.length >= 20) { toast('You can keep up to 20 tabs. Close one to open another.'); return; }
+  let nm = name;
+  if (!nm) { let i = 2; while (tabs.some(t => t.name.toLowerCase() === 'program' + i + '.py')) i++; nm = 'program' + i + '.py'; }
+  const id = Math.max(0, ...tabs.map(t => t.id)) + 1;
+  tabs.push({id, name: uniqueName(nm), code: text || '', inp: inp || ''});
+  switchTab(id);
+}
+function openPyTab(name, text) {
+  const nm = cleanPy(name) || 'program.py';
+  const same = tabs.find(t => t.name.toLowerCase() === nm.toLowerCase() && t.code === text);
+  if (same) { switchTab(same.id); return; }
+  const t = curTab();
+  if (!code.value.trim()) { t.name = uniqueName(nm, t.id); t.code = text; loadTab(); return; }
+  newTab(nm, text, '');
+}
+function closeTab(id) {
+  const t = tabs.find(x => x.id === id); if (!t) return;
+  if (t.code.trim() && !confirm('Close ' + t.name + '? Its code will be removed from BroCompiler. Download it first if you want to keep it.')) return;
+  if (tabs.length === 1) { t.name = 'main.py'; t.code = ''; t.inp = ''; loadTab(); return; }
+  const i = tabs.indexOf(t); tabs.splice(i, 1);
+  if (act === id) { act = tabs[Math.max(0, i - 1)].id; loadTab(); } else { renderTabs(); saveTabs(); }
+}
+function renameTab(t, el, nm) {
+  const inp = document.createElement('input');
+  inp.value = t.name; inp.setAttribute('aria-label', 'Tab name'); inp.spellcheck = false;
+  let done = false;
+  const finish = ok => {
+    if (done) return; done = true;
+    if (ok) { const v = cleanPy(inp.value); if (v) t.name = uniqueName(v, t.id); }
+    renderTabs(); saveTabs(); (cm || code).focus();
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') finish(false); });
+  inp.addEventListener('blur', () => finish(true));
+  el.replaceChild(inp, nm); inp.focus(); inp.setSelectionRange(0, inp.value.replace(/\.py$/i, '').length);
+}
+function renderTabs() {
+  const bar = $('tabs'); bar.textContent = '';
+  for (const t of tabs) {
+    const el = document.createElement('div'); el.className = 'ptab' + (t.id === act ? ' on' : '');
+    const nm = document.createElement('button'); nm.type = 'button'; nm.className = 'tn'; nm.textContent = t.name;
+    nm.setAttribute('role', 'tab'); nm.setAttribute('aria-selected', t.id === act ? 'true' : 'false');
+    nm.title = t.id === act ? t.name + ' (click to rename)' : t.name;
+    nm.addEventListener('click', () => { if (t.id === act) renameTab(t, el, nm); else switchTab(t.id); });
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'tx'; x.textContent = '×';
+    x.title = 'Close ' + t.name; x.setAttribute('aria-label', 'Close ' + t.name);
+    x.addEventListener('click', e => { e.stopPropagation(); closeTab(t.id); });
+    el.append(nm, x); bar.append(el);
+  }
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'tadd'; add.textContent = '+';
+  add.title = 'New program tab'; add.setAttribute('aria-label', 'New program tab');
+  add.addEventListener('click', () => newTab()); bar.append(add);
+  const on = bar.querySelector('.ptab.on'); if (on) bar.scrollLeft = Math.max(0, on.offsetLeft - bar.clientWidth + on.offsetWidth + 40);
+}
+renderTabs();
+
 /* ---------- feedback (Google Form) ---------- */
 const FEED = {
   form: 'https://docs.google.com/forms/d/e/1FAIpQLSfIkl2FTlPeNFj8te-g_M4BnkOsHA7oKzp2PFrktF0vteG5KA/formResponse',
@@ -1445,7 +1557,7 @@ $('fbf').addEventListener('submit', async e => {
   const rate = (document.querySelector('input[name=rate]:checked') || {}).value || '';
   const msg = $('fbm').value.trim();
   if (!rate && !msg) { $('fbs').textContent = 'Please pick a rating or write a message.'; return; }
-  let det = 'BroCompiler v1.5.4 (compiler) | ' + navigator.userAgent + ' | screen ' + screen.width + 'x' + screen.height + ' | ' + (mode || 'worker') + ' | ' + effTheme();
+  let det = 'BroCompiler v1.6 (compiler) | ' + navigator.userAgent + ' | screen ' + screen.width + 'x' + screen.height + ' | ' + (mode || 'worker') + ' | ' + effTheme();
   if ($('fbc').checked) det += '\n\n--- code ---\n' + code.value.slice(0, 20000) + '\n\n--- output ---\n' + (out.querySelector('.empty') ? '' : out.innerText.slice(-6000));
   const body = new URLSearchParams();
   body.set(FEED.rating, rate); body.set(FEED.message, msg); body.set(FEED.next, $('fbn').value);
